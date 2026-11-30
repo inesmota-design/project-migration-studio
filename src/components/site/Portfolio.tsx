@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 
 import { useSiteLanguage } from "@/lib/site-language";
+import { quoteServiceForGroup } from "@/lib/quote-form";
 import { serviceDetails } from "./service-details";
 import { CountUp, ScrollRevealText } from "./AboutAnimations";
 
@@ -226,7 +228,7 @@ const career = [
   },
 ];
 
-const englishServiceGroups = [
+export const englishServiceGroups = [
   {
     title: "Graphic Design",
     items: [
@@ -698,7 +700,6 @@ export function PortfolioPage() {
             if (!detail) return null;
             const lang = isEnglish ? "en" : "pt";
             const name = isEnglish ? englishServiceGroups[groupIndex]?.items[itemIndex] ?? serviceName : serviceName;
-            const subject = encodeURIComponent(`${isEnglish ? "Quote request" : "Pedido de orçamento"} — ${name}`);
             const id = `service-${groupIndex}-${itemIndex}`;
             return (
               <div className="service-dialog-inner" key={id} id={id} hidden={openService !== serviceName}>
@@ -714,21 +715,13 @@ export function PortfolioPage() {
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
-                <dl className="service-dialog-facts">
-                  <div>
-                    <dt>{isEnglish ? "Average delivery" : "Prazo médio de entrega"}</dt>
-                    <dd>
-                      {detail.time[lang]}* <small>{isEnglish ? "*subject to availability" : "*consoante disponibilidade"}</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{isEnglish ? "Price" : "Preço"}</dt>
-                    <dd>{detail.price[lang]}</dd>
-                  </div>
-                </dl>
-                <a className="primary-button service-dialog-cta" href={`mailto:inesmota.design@gmail.com?subject=${subject}`}>
+                <Link
+                  className="primary-button service-dialog-cta"
+                  to="/orcamento"
+                  search={{ servico: quoteServiceForGroup(groupIndex) }}
+                >
                   {isEnglish ? "Request a quote" : "Pedir orçamento"} <Arrow />
-                </a>
+                </Link>
               </div>
             );
           }),

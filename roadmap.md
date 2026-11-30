@@ -9,3 +9,7 @@
 - [x] Delete the products page
 - [x] Nov 20: new CVs + letter, Sérgio link, EN "focus", section order, Solverde link, inesmotadesign.com metadata, services in HTML + card summary, mobile performance, contrast
 - [ ] Code-split below-the-fold sections (not done: the page is one component; needs a larger refactor)
+- [x] Remove delivery time and price from every service dialog; keep description, deliverables and quote CTA
+- [x] Add bilingual /orcamento page with service preselection, dynamic questions and Netlify Forms delivery
+- [x] Verify service links, form validation/submission states, mobile/desktop layouts and metadata
+- [ ] Confirm a real Netlify Forms delivery after the project is deployed to Netlify (blocked: current hosting only returns the app HTML)
