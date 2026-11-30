@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const NETLIFY_FORM_NAME = "orcamento";
+// A static endpoint keeps SSR catch-all handlers from swallowing form submissions.
+export const NETLIFY_FORM_ENDPOINT = "/netlify-forms.html";
 
 export const quoteServiceKeys = ["design", "social-media", "artes-graficas"] as const;
 export type QuoteServiceKey = (typeof quoteServiceKeys)[number];
@@ -32,12 +34,14 @@ export const quoteSubmissionSchema = z.object({
   orcamento: optionalText(120),
   prazo: optionalText(160),
   mensagem: optionalText(2000),
+  recomendacao_de: optionalText(120),
 }).passthrough();
 
 /** Avoid treating a host's HTML fallback page as a successful Netlify submission. */
-export function isNetlifyFormResponse(response: Response) {
+export function isNetlifyFormResponse(response: Response, body: string = "") {
   const server = response.headers.get("server")?.toLowerCase() ?? "";
-  return response.ok && Boolean(response.headers.get("x-nf-request-id") || server.includes("netlify"));
+  const isFallbackPage = /<form\b|<script\b/i.test(body);
+  return response.ok && !isFallbackPage && Boolean(response.headers.get("x-nf-request-id") || server.includes("netlify"));
 }
 
 /** Preserve checkbox groups while guaranteeing Netlify's required fields. */
@@ -48,6 +52,7 @@ export function buildQuotePayload(formData: FormData, serviceLabel: string) {
 
   formData.forEach((value, key) => {
     if (typeof value !== "string" || key === "form-name" || key === "servico_escolhido") return;
+    if (key === "recomendacao_de" && formData.get("como_conheceu") !== "Recomendação") return;
     payload.append(key, value);
   });
 

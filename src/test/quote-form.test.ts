@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildQuotePayload,
   isNetlifyFormResponse,
+  NETLIFY_FORM_ENDPOINT,
   parseQuoteService,
   quoteServiceForGroup,
   quoteSubmissionSchema,
@@ -41,6 +42,31 @@ describe("Quote form validation and payload", () => {
     }))).toBe(true);
   });
 
+  it("posts to a static endpoint instead of the SSR home page", () => {
+    expect(NETLIFY_FORM_ENDPOINT).toBe("/netlify-forms.html");
+  });
+
+  it("rejects a Netlify-hosted app or unprocessed form fallback", () => {
+    const response = new Response("", { status: 200, headers: { server: "Netlify" } });
+    expect(isNetlifyFormResponse(response, '<html><script src="/assets/app.js"></script></html>')).toBe(false);
+    expect(isNetlifyFormResponse(response, '<form name="orcamento" data-netlify="true"></form>')).toBe(false);
+    expect(isNetlifyFormResponse(new Response("", { status: 404, headers: { server: "Netlify" } }))).toBe(false);
+  });
+
+  it("includes the recommender's name when the source is Recomendação", () => {
+    const data = new FormData();
+    data.set("como_conheceu", "Recomendação");
+    data.set("recomendacao_de", "Sofia");
+    expect(buildQuotePayload(data, "Artes Gráficas").get("recomendacao_de")).toBe("Sofia");
+  });
+
+  it("omits the recommender's name when a different source is selected", () => {
+    const data = new FormData();
+    data.set("como_conheceu", "Instagram");
+    data.set("recomendacao_de", "Sofia");
+    expect(buildQuotePayload(data, "Design Gráfico").has("recomendacao_de")).toBe(false);
+  });
+
   it("keeps the selected service and every chosen service checkbox in the submission", () => {
     const data = new FormData();
     data.set("form-name", "ignored-duplicate");
@@ -75,6 +101,7 @@ describe("Netlify static form detection", () => {
     "prazo",
     "mensagem",
     "como_conheceu",
+    "recomendacao_de",
   ])("declares the %s field for Netlify", (field) => {
     expect(html).toContain(`name="${field}"`);
   });

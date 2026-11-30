@@ -1920,7 +1920,7 @@ footer > a:last-child {
   font-size: 24px;
   line-height: 44px;
   font-weight: 650;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
 }
 .quote-brand span {
   margin-left: 4px;
@@ -1933,6 +1933,13 @@ footer > a:last-child {
   display: flex;
   align-items: center;
   gap: 28px;
+}
+.quote-header .language-switch button {
+  background: transparent;
+  box-shadow: none;
+}
+.quote-header .language-switch button.active {
+  background: var(--cream);
 }
 .quote-back {
   display: inline-flex;
@@ -1948,7 +1955,7 @@ footer > a:last-child {
 .quote-intro {
   padding: clamp(72px, 9vw, 140px) 5vw 76px;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: 7vw;
   border-bottom: 1px solid var(--line);
@@ -1962,18 +1969,20 @@ footer > a:last-child {
 }
 .quote-intro h1 {
   max-width: 900px;
-  font-size: clamp(58px, 7.4vw, 112px);
+  font-size: 96px;
   line-height: 0.9;
-  letter-spacing: -0.065em;
+  letter-spacing: 0;
   font-weight: 550;
 }
-.quote-intro h1 span {
-  display: block;
+.quote-intro h1 .quote-title-ending {
+  white-space: nowrap;
+}
+.quote-intro h1 em {
   color: var(--rust);
   font-family: "Instrument Serif";
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
 }
 .quote-subtitle {
   max-width: 510px;
@@ -2064,11 +2073,13 @@ footer > a:last-child {
   min-width: 0;
   min-height: 118px;
   padding: 18px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto 1fr;
-  align-items: end;
-  gap: 18px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: auto;
+  white-space: normal;
+  border-radius: 0;
+  box-shadow: none;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--cream);
@@ -2085,7 +2096,7 @@ footer > a:last-child {
   min-width: 0;
   font-size: 19px;
   line-height: 1.15;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .quote-service-selector button i {
   grid-column: 2;
@@ -2391,7 +2402,7 @@ footer.quote-footer p:last-child {
     gap: 30px;
   }
   .quote-intro h1 {
-    font-size: clamp(48px, 14vw, 68px);
+    font-size: 44px;
   }
   .quote-subtitle {
     font-size: 18px;
@@ -2451,5 +2462,11 @@ footer.quote-footer p:last-child {
   footer.quote-footer p,
   footer.quote-footer p:last-child {
     text-align: left;
+  }
+}
+
+@media (max-width: 380px) {
+  .quote-intro h1 {
+    font-size: 36px;
   }
 }

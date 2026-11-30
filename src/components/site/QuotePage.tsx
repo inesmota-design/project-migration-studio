@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 
 import { useSiteLanguage } from "@/lib/site-language";
 import {
   buildQuotePayload,
   isNetlifyFormResponse,
   NETLIFY_FORM_NAME,
+  NETLIFY_FORM_ENDPOINT,
   parseQuoteService,
   quoteServiceKeys,
   quoteSubmissionSchema,
@@ -14,22 +16,19 @@ import {
 import { englishServiceGroups, serviceGroups } from "./Portfolio";
 
 const serviceLabels: Record<QuoteServiceKey, { pt: string; en: string; submission: string }> = {
-  design: { pt: "Design", en: "Design", submission: "Design Gráfico" },
+  design: { pt: "Design Gráfico", en: "Graphic Design", submission: "Design Gráfico" },
   "social-media": { pt: "Social Media", en: "Social Media", submission: "Social Media" },
-  "artes-graficas": { pt: "Artes", en: "Arts", submission: "Artes Gráficas" },
+  "artes-graficas": { pt: "Artes Gráficas", en: "Graphic Arts", submission: "Artes Gráficas" },
 };
 
 const quoteCopy = {
   pt: {
     back: "Voltar ao site",
-    eyebrow: "Pedido de orçamento",
-    titleLead: "Vamos criar algo com ",
+    titleLead: "Vamos criar algo",
     titleAccent: "intenção.",
-    subtitle:
-      "Conta-me o que tens em mente. Estas perguntas ajudam-me a perceber o teu projeto e a preparar uma proposta à medida.",
     directTitle: "Preferes falar diretamente?",
     directText: "Também podes enviar o teu pedido por email ou WhatsApp.",
-    whatsapp: "Enviar WhatsApp",
+    whatsapp: "Enviar mensagem",
     serviceLegend: "Que tipo de serviço procuras?",
     aboutYou: "Sobre ti e o teu projeto",
     name: "Nome",
@@ -60,6 +59,8 @@ const quoteCopy = {
     more: "Algo mais que devo saber?",
     morePlaceholder: "Partilha contexto, referências ou qualquer detalhe importante.",
     source: "Como conheceste o meu trabalho?",
+    referral: "Posso saber de quem? :)",
+    referralPlaceholder: "Nome de quem te recomendou o meu trabalho",
     submit: "Enviar pedido de orçamento",
     submitting: "A enviar…",
     successTitle: "Obrigada pelo teu pedido.",
@@ -75,14 +76,11 @@ const quoteCopy = {
   },
   en: {
     back: "Back to the site",
-    eyebrow: "Quote request",
-    titleLead: "Let's create something with ",
+    titleLead: "Let's create something",
     titleAccent: "intention.",
-    subtitle:
-      "Tell me what you have in mind. These questions help me understand your project and prepare a tailored proposal.",
     directTitle: "Prefer to talk directly?",
     directText: "You can also send your request by email or WhatsApp.",
-    whatsapp: "Send a WhatsApp",
+    whatsapp: "Send a message",
     serviceLegend: "What kind of service are you looking for?",
     aboutYou: "About you and your project",
     name: "Name",
@@ -113,6 +111,8 @@ const quoteCopy = {
     more: "Anything else I should know?",
     morePlaceholder: "Share context, references or any important detail.",
     source: "How did you find my work?",
+    referral: "May I ask who? :)",
+    referralPlaceholder: "Name of the person who recommended my work",
     submit: "Send quote request",
     submitting: "Sending…",
     successTitle: "Thank you for your request.",
@@ -254,11 +254,13 @@ export function QuotePage() {
   const selected = parseQuoteService(search.servico);
   const selectedIndex = quoteServiceKeys.indexOf(selected);
   const [hasSocial, setHasSocial] = useState("");
+  const [source, setSource] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
 
   useEffect(() => {
     setHasSocial("");
+    setSource("");
     setErrors({});
     setStatus("idle");
   }, [selected]);
@@ -333,14 +335,15 @@ export function QuotePage() {
     setStatus("submitting");
     try {
       const payload = buildQuotePayload(formData, serviceLabels[selected].submission);
-      const response = await fetch("/", {
+      const response = await fetch(NETLIFY_FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: payload.toString(),
       });
-      if (!isNetlifyFormResponse(response)) throw new Error("Netlify form submission failed");
+      if (!isNetlifyFormResponse(response, await response.text())) throw new Error("Netlify form submission failed");
       form.reset();
       setHasSocial("");
+      setSource("");
       setStatus("success");
     } catch {
       setStatus("error");
@@ -354,10 +357,9 @@ export function QuotePage() {
           Inês Mota<span>®</span>
         </Link>
         <div className="quote-header-actions">
-          <Link to="/" className="quote-back">{copy.back} <span aria-hidden="true">↗</span></Link>
           <div className="language-switch" aria-label={isEnglish ? "Select language" : "Selecionar idioma"}>
             {(["PT", "EN"] as const).map((item) => (
-              <button
+              <Button
                 key={item}
                 type="button"
                 className={language === item ? "active" : ""}
@@ -365,7 +367,7 @@ export function QuotePage() {
                 aria-pressed={language === item}
               >
                 {item}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -373,10 +375,8 @@ export function QuotePage() {
 
       <section className="quote-intro" aria-labelledby="quote-title">
         <div>
-          <p className="quote-eyebrow">{copy.eyebrow}</p>
-          <h1 id="quote-title">{copy.titleLead}<span>{copy.titleAccent}</span></h1>
+          <h1 id="quote-title">{copy.titleLead.trimEnd()}<span className="quote-title-ending"> {isEnglish ? "with" : "com"} <em>{copy.titleAccent}</em></span></h1>
         </div>
-        <p className="quote-subtitle">{copy.subtitle}</p>
       </section>
 
       <div className="quote-layout">
@@ -401,18 +401,18 @@ export function QuotePage() {
           {status === "success" ? (
             <section className="quote-success" role="status">
               <span className="quote-success-mark" aria-hidden="true">✓</span>
-              <p className="quote-eyebrow">{copy.eyebrow}</p>
               <h2>{copy.successTitle}</h2>
               <p>{copy.successText}</p>
-              <button type="button" className="quote-submit" onClick={() => setStatus("idle")}>
+              <Button type="button" className="quote-submit" onClick={() => setStatus("idle")}>
                 {copy.another} <span aria-hidden="true">↗</span>
-              </button>
+              </Button>
             </section>
           ) : (
             <form
               className="quote-form"
               name={NETLIFY_FORM_NAME}
               method="POST"
+              action={NETLIFY_FORM_ENDPOINT}
               data-netlify="true"
               data-netlify-honeypot="bot-field"
               noValidate
@@ -427,18 +427,16 @@ export function QuotePage() {
               <fieldset className="quote-service-selector">
                 <legend>{copy.serviceLegend}</legend>
                 <div>
-                  {quoteServiceKeys.map((service, index) => (
-                    <button
+                  {quoteServiceKeys.map((service) => (
+                    <Button
                       key={service}
                       type="button"
                       className={selected === service ? "active" : ""}
                       aria-pressed={selected === service}
                       onClick={() => selectService(service)}
                     >
-                      <small>0{index + 1}</small>
                       <span>{serviceLabels[service][lang]}</span>
-                      <i aria-hidden="true">{selected === service ? "●" : "○"}</i>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </fieldset>
@@ -493,7 +491,11 @@ export function QuotePage() {
                     value: option.value,
                     label: typeof option.label === "string" ? option.label : option.label[lang],
                   }))}
+                  onChange={setSource}
                 />
+                {source === "Recomendação" && (
+                  <TextField id="quote-referral" name="recomendacao_de" label={copy.referral} error={errors["recomendacao_de"]} maxLength={120} placeholder={copy.referralPlaceholder} />
+                )}
               </div>
 
               {status === "error" && (
@@ -503,10 +505,10 @@ export function QuotePage() {
                 </div>
               )}
 
-              <button type="submit" className="quote-submit" disabled={status === "submitting"}>
+              <Button type="submit" className="quote-submit" disabled={status === "submitting"}>
                 {status === "submitting" ? copy.submitting : copy.submit}
                 <span aria-hidden="true">↗</span>
-              </button>
+              </Button>
             </form>
           )}
         </div>

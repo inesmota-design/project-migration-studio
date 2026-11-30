@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Simplify all quote page headings, navigation and service selectors in PT/EN; add the referral name field
+- [x] Investigate the failed quote submission against the actual Netlify deployment
 - [x] Service cards: user's texts, deliverables, deadlines, prices
 - [x] Contact: remove "Copiar número", WhatsApp inline next to phone
 - [x] Mobile menu button visible on light backgrounds
@@ -12,4 +14,4 @@
 - [x] Remove delivery time and price from every service dialog; keep description, deliverables and quote CTA
 - [x] Add bilingual /orcamento page with service preselection, dynamic questions and Netlify Forms delivery
 - [x] Verify service links, form validation/submission states, mobile/desktop layouts and metadata
-- [ ] Confirm a real Netlify Forms delivery after the project is deployed to Netlify (blocked: current hosting only returns the app HTML)
+- [ ] Confirm a real Netlify Forms delivery (blocked: the custom domain is on Netlify, but the static form is unprocessed and its POST returns 404; the owner must enable form detection in Netlify Forms and redeploy, then check stored submissions and notification settings)
