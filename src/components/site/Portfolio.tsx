@@ -558,6 +558,9 @@ export function PortfolioPage() {
               {copy.nav[index]}
             </a>
           ))}
+          <Link to="/orcamento" search={{ servico: "design" }} onClick={() => setMenuOpen(false)}>
+            {isEnglish ? "Request a quote" : "Pedir orçamento"}
+          </Link>
         </nav>
         <div className="header-actions">
           <div className="language-switch" aria-label={isEnglish ? "Select language" : "Selecionar idioma"}>
@@ -679,6 +682,11 @@ export function PortfolioPage() {
               </ul>
             </article>
           ))}
+        </div>
+        <div className="services-quote-link">
+          <Link className="primary-button" to="/orcamento" search={{ servico: "design" }}>
+            {isEnglish ? "Request a quote" : "Pedir orçamento"} <Arrow />
+          </Link>
         </div>
       </section>
 

@@ -8,9 +8,19 @@ import {
   parseQuoteService,
   quoteServiceForGroup,
   quoteSubmissionSchema,
+  quoteQuestionVisibility,
 } from "@/lib/quote-form";
 
 describe("Quote form service selection", () => {
+  it("omits budget and business size for Graphic Arts and asks for art details", () => {
+    expect(quoteQuestionVisibility("artes-graficas")).toEqual({ businessSize: false, budget: false, deadline: true, artDetails: true, brandDetails: false });
+  });
+  it("replaces the Social Media deadline with brand details before its budget", () => {
+    expect(quoteQuestionVisibility("social-media")).toEqual({ businessSize: true, budget: true, deadline: false, artDetails: false, brandDetails: true });
+  });
+  it("keeps the Design questions unchanged", () => {
+    expect(quoteQuestionVisibility("design")).toEqual({ businessSize: true, budget: true, deadline: true, artDetails: false, brandDetails: false });
+  });
   it("maps the three service cards to the URLs Inês requested", () => {
     expect(`/orcamento?servico=${quoteServiceForGroup(0)}`).toBe("/orcamento?servico=design");
     expect(`/orcamento?servico=${quoteServiceForGroup(1)}`).toBe("/orcamento?servico=social-media");
@@ -25,6 +35,25 @@ describe("Quote form service selection", () => {
 });
 
 describe("Quote form validation and payload", () => {
+  it("preserves art descriptions, dimensions and attached references", () => {
+    const data = new FormData();
+    data.set("ideia_arte", "Ilustração de um gato");
+    data.set("medidas", "30 × 40 cm");
+    data.set("ficheiros", new File(["reference"], "referencia.txt", { type: "text/plain" }));
+    const payload = buildQuotePayload(data, "Artes Gráficas");
+    expect(payload.get("ideia_arte")).toBe("Ilustração de um gato");
+    expect(payload.get("medidas")).toBe("30 × 40 cm");
+    const file = payload.get("ficheiros");
+    expect(file instanceof File).toBe(true);
+    if (!(file instanceof File)) throw new Error("Missing reference file");
+    expect(file.name).toBe("referencia.txt");
+    expect(file.size).toBe(9);
+  });
+  it("includes Social Media brand context in the submission", () => {
+    const data = new FormData();
+    data.set("sobre_marca", "Uma marca de cerâmica do Porto");
+    expect(buildQuotePayload(data, "Social Media").get("sobre_marca")).toBe("Uma marca de cerâmica do Porto");
+  });
   it("requires a name and a valid email", () => {
     expect(quoteSubmissionSchema.safeParse({ nome: "", email: "invalid" }).success).toBe(false);
     expect(quoteSubmissionSchema.safeParse({ nome: "Maria", email: "maria@example.com" }).success).toBe(true);
@@ -102,6 +131,10 @@ describe("Netlify static form detection", () => {
     "mensagem",
     "como_conheceu",
     "recomendacao_de",
+    "ideia_arte",
+    "ficheiros",
+    "medidas",
+    "sobre_marca",
   ])("declares the %s field for Netlify", (field) => {
     expect(html).toContain(`name="${field}"`);
   });

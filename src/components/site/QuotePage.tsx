@@ -10,6 +10,7 @@ import {
   NETLIFY_FORM_ENDPOINT,
   parseQuoteService,
   quoteServiceKeys,
+  quoteQuestionVisibility,
   quoteSubmissionSchema,
   type QuoteServiceKey,
 } from "@/lib/quote-form";
@@ -54,6 +55,13 @@ const quoteCopy = {
     helpHint: "Escolha quantos precisar.",
     budget: "Qual é o orçamento disponível?",
     budgetPlaceholder: "Escreve o valor ou intervalo que tens disponível",
+    artDetails: "Fala-me melhor do que procuras :)",
+    artPlaceholder: "Descreve a ideia do desenho, ilustração ou peça que tens em mente.",
+    files: "Anexar ficheiros",
+    dimensions: "Que medidas procuras?",
+    dimensionsPlaceholder: "Ex.: A4 ou 30 × 40 cm",
+    brandDetails: "Fala-me um pouco da tua marca :)",
+    brandPlaceholder: "Conta-me a história da marca, o que faz e para quem.",
     deadline: "Tens algum prazo para este projeto?",
     deadlinePlaceholder: "Uma data, um mês ou uma indicação de urgência",
     more: "Algo mais que devo saber?",
@@ -106,6 +114,13 @@ const quoteCopy = {
     helpHint: "Choose as many as you need.",
     budget: "What budget do you have available?",
     budgetPlaceholder: "Write the amount or range you have available",
+    artDetails: "Tell me more about what you're looking for :)",
+    artPlaceholder: "Describe the drawing, illustration or piece you have in mind.",
+    files: "Attach files",
+    dimensions: "What dimensions are you looking for?",
+    dimensionsPlaceholder: "E.g. A4 or 30 × 40 cm",
+    brandDetails: "Tell me a little about your brand :)",
+    brandPlaceholder: "Tell me your brand's story, what it does and who it's for.",
     deadline: "Do you have a deadline for this project?",
     deadlinePlaceholder: "A date, a month or an indication of urgency",
     more: "Anything else I should know?",
@@ -252,6 +267,7 @@ export function QuotePage() {
   const search = useSearch({ from: "/orcamento" });
   const navigate = useNavigate({ from: "/orcamento" });
   const selected = parseQuoteService(search.servico);
+  const questions = quoteQuestionVisibility(selected);
   const selectedIndex = quoteServiceKeys.indexOf(selected);
   const [hasSocial, setHasSocial] = useState("");
   const [source, setSource] = useState("");
@@ -337,8 +353,7 @@ export function QuotePage() {
       const payload = buildQuotePayload(formData, serviceLabels[selected].submission);
       const response = await fetch(NETLIFY_FORM_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: payload.toString(),
+        body: payload,
       });
       if (!isNetlifyFormResponse(response, await response.text())) throw new Error("Netlify form submission failed");
       form.reset();
@@ -412,6 +427,7 @@ export function QuotePage() {
               className="quote-form"
               name={NETLIFY_FORM_NAME}
               method="POST"
+              encType="multipart/form-data"
               action={NETLIFY_FORM_ENDPOINT}
               data-netlify="true"
               data-netlify-honeypot="bot-field"
@@ -451,11 +467,11 @@ export function QuotePage() {
               </div>
 
               <div className="quote-dynamic-fields" key={selected}>
-                <ChoiceGroup
+                {questions.businessSize && <ChoiceGroup
                   legend={copy.businessSize}
                   name="tamanho_negocio"
                   options={businessSizes.map((option) => ({ value: option.value, label: option.label[lang] }))}
-                />
+                />}
 
                 {selected === "design" && (
                   <TextField id="quote-industry" name="area_marca" label={copy.industry} error={errors["area_marca"]} maxLength={160} placeholder={copy.industryPlaceholder} />
@@ -480,8 +496,17 @@ export function QuotePage() {
 
                 <ChoiceGroup legend={copy.help} hint={copy.helpHint} name="como_posso_ajudar" type="checkbox" options={serviceOptions} />
 
-                <TextField id="quote-budget" name="orcamento" label={copy.budget} error={errors["orcamento"]} maxLength={120} placeholder={copy.budgetPlaceholder} />
-                <TextField id="quote-deadline" name="prazo" label={copy.deadline} error={errors["prazo"]} maxLength={160} placeholder={copy.deadlinePlaceholder} />
+                {questions.artDetails && <>
+                  <TextField id="quote-art-details" name="ideia_arte" label={copy.artDetails} error={errors["ideia_arte"]} maxLength={2000} placeholder={copy.artPlaceholder} multiline />
+                  <div className="quote-field">
+                    <label htmlFor="quote-files" className="quote-field-label"><span>{copy.files}</span><small>{copy.optional}</small></label>
+                    <input id="quote-files" name="ficheiros" type="file" multiple />
+                  </div>
+                  <TextField id="quote-dimensions" name="medidas" label={copy.dimensions} error={errors["medidas"]} maxLength={160} placeholder={copy.dimensionsPlaceholder} />
+                </>}
+                {questions.brandDetails && <TextField id="quote-brand-details" name="sobre_marca" label={copy.brandDetails} error={errors["sobre_marca"]} maxLength={2000} placeholder={copy.brandPlaceholder} multiline />}
+                {questions.budget && <TextField id="quote-budget" name="orcamento" label={copy.budget} error={errors["orcamento"]} maxLength={120} placeholder={copy.budgetPlaceholder} />}
+                {questions.deadline && <TextField id="quote-deadline" name="prazo" label={copy.deadline} error={errors["prazo"]} maxLength={160} placeholder={copy.deadlinePlaceholder} />}
                 <TextField id="quote-more" name="mensagem" label={copy.more} error={errors["mensagem"]} maxLength={2000} placeholder={copy.morePlaceholder} multiline />
 
                 <ChoiceGroup

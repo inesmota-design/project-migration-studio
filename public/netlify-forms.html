@@ -7,7 +7,7 @@
   </head>
   <body>
     <!-- Static copy for Netlify's build-time form and field detection. -->
-    <form name="orcamento" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
+    <form name="orcamento" method="POST" enctype="multipart/form-data" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
       <input type="hidden" name="form-name" value="orcamento" />
       <input type="text" name="servico_escolhido" />
       <input type="text" name="nome" />
@@ -21,6 +21,10 @@
       <input type="text" name="orcamento" />
       <input type="text" name="prazo" />
       <textarea name="mensagem"></textarea>
+      <textarea name="ideia_arte"></textarea>
+      <input type="file" name="ficheiros" multiple />
+      <input type="text" name="medidas" />
+      <textarea name="sobre_marca"></textarea>
       <input type="text" name="bot-field" />
 
       <label><input type="radio" name="tamanho_negocio" value="1 pessoa" />1 pessoa</label>

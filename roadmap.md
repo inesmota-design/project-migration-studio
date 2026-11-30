@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Adjust Arts and Social Media questions, add art references/uploads and dimensions, tighten quote titles, and add home quote links; verified PT/EN on mobile and desktop, including multipart attachment submission and honest delivery error
 - [x] Simplify all quote page headings, navigation and service selectors in PT/EN; add the referral name field
 - [x] Investigate the failed quote submission against the actual Netlify deployment
 - [x] Service cards: user's texts, deliverables, deadlines, prices
