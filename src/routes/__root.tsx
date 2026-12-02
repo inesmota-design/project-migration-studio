@@ -1,3 +1,4 @@
+import { NetlifyHiddenForms } from "@/components/site/NetlifyHiddenForms";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -118,6 +119,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <NetlifyHiddenForms />
         {children}
         <Scripts />
       </body>

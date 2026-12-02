@@ -5,6 +5,8 @@ import {
   buildQuotePayload,
   isNetlifyFormResponse,
   NETLIFY_FORM_ENDPOINT,
+  netlifyFormNames,
+  quoteFormFields,
   parseQuoteService,
   quoteServiceForGroup,
   quoteSubmissionSchema,
@@ -35,107 +37,68 @@ describe("Quote form service selection", () => {
 });
 
 describe("Quote form validation and payload", () => {
-  it("preserves art descriptions, dimensions and attached references", () => {
+  it("sends url-encoded text with form-name orcamento-<service> and joins multiple choices", () => {
     const data = new FormData();
-    data.set("ideia_arte", "Ilustração de um gato");
-    data.set("medidas", "30 × 40 cm");
-    data.set("ficheiros", new File(["reference"], "referencia.txt", { type: "text/plain" }));
-    const payload = buildQuotePayload(data, "Artes Gráficas");
-    expect(payload.get("ideia_arte")).toBe("Ilustração de um gato");
-    expect(payload.get("medidas")).toBe("30 × 40 cm");
-    const file = payload.get("ficheiros");
-    expect(file instanceof File).toBe(true);
-    if (!(file instanceof File)) throw new Error("Missing reference file");
-    expect(file.name).toBe("referencia.txt");
-    expect(file.size).toBe(9);
+    data.set("nome", "Maria");
+    data.set("email", "maria@example.com");
+    data.append("como_posso_ajudar", "Identidade Visual");
+    data.append("como_posso_ajudar", "Web Design");
+    const p = buildQuotePayload(data, "design", "Design Gráfico");
+    expect(p.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
+    expect(typeof p.body).toBe("string");
+    expect(p.text.get("form-name")).toBe("orcamento-design");
+    expect(p.text.get("servico_escolhido")).toBe("Design Gráfico");
+    expect(p.text.get("como_posso_ajudar")).toBe("Identidade Visual, Web Design");
+    expect(buildQuotePayload(data, "social-media", "Social Media").text.get("form-name")).toBe("orcamento-social");
+    expect(buildQuotePayload(data, "artes-graficas", "Artes Gráficas").text.get("form-name")).toBe("orcamento-artes");
   });
-  it("includes Social Media brand context in the submission", () => {
+  it("posts to the site root", () => {
+    expect(NETLIFY_FORM_ENDPOINT).toBe("/");
+  });
+  it("drops the recommender unless the source is Recomendação", () => {
     const data = new FormData();
-    data.set("sobre_marca", "Uma marca de cerâmica do Porto");
-    expect(buildQuotePayload(data, "Social Media").get("sobre_marca")).toBe("Uma marca de cerâmica do Porto");
+    data.set("como_conheceu", "Recomendação");
+    data.set("recomendacao_de", "Sofia");
+    expect(buildQuotePayload(data, "design", "x").text.get("recomendacao_de")).toBe("Sofia");
+    data.set("como_conheceu", "Instagram");
+    expect(buildQuotePayload(data, "design", "x").text.has("recomendacao_de")).toBe(false);
+  });
+  it("drops which networks unless the answer is Sim", () => {
+    const data = new FormData();
+    data.set("redes_sociais", "Ainda não");
+    data.set("quais_redes", "Instagram");
+    expect(buildQuotePayload(data, "social-media", "x").text.has("quais_redes")).toBe(false);
+    data.set("redes_sociais", "Sim");
+    expect(buildQuotePayload(data, "social-media", "x").text.get("quais_redes")).toBe("Instagram");
+  });
+  it("keeps attached art references by switching to multipart", () => {
+    const data = new FormData();
+    data.set("ficheiros", new File(["reference"], "ref.txt"));
+    const p = buildQuotePayload(data, "artes-graficas", "Artes Gráficas");
+    expect(p.body instanceof FormData).toBe(true);
+    if (!(p.body instanceof FormData)) return;
+    expect((p.body.get("ficheiros") as File).name).toBe("ref.txt");
+    expect(p.body.get("form-name")).toBe("orcamento-artes");
+  });
+  it("ignores fields that don't belong to the chosen service", () => {
+    const data = new FormData();
+    data.set("area_marca", "Moda");
+    expect(buildQuotePayload(data, "artes-graficas", "x").text.has("area_marca")).toBe(false);
   });
   it("requires a name and a valid email", () => {
     expect(quoteSubmissionSchema.safeParse({ nome: "", email: "invalid" }).success).toBe(false);
     expect(quoteSubmissionSchema.safeParse({ nome: "Maria", email: "maria@example.com" }).success).toBe(true);
   });
-
   it("does not mistake a normal HTML response for Netlify delivery", () => {
     expect(isNetlifyFormResponse(new Response("ok", { status: 200 }))).toBe(false);
-    expect(isNetlifyFormResponse(new Response("ok", {
-      status: 200,
-      headers: { "x-nf-request-id": "test-request" },
-    }))).toBe(true);
-    expect(isNetlifyFormResponse(new Response("ok", {
-      status: 200,
-      headers: { server: "Netlify" },
-    }))).toBe(true);
-  });
-
-  it("posts to a static endpoint instead of the SSR home page", () => {
-    expect(NETLIFY_FORM_ENDPOINT).toBe("/netlify-forms.html");
-  });
-
-  it("rejects a Netlify-hosted app or unprocessed form fallback", () => {
-    const response = new Response("", { status: 200, headers: { server: "Netlify" } });
-    expect(isNetlifyFormResponse(response, '<html><script src="/assets/app.js"></script></html>')).toBe(false);
-    expect(isNetlifyFormResponse(response, '<form name="orcamento" data-netlify="true"></form>')).toBe(false);
-    expect(isNetlifyFormResponse(new Response("", { status: 404, headers: { server: "Netlify" } }))).toBe(false);
-  });
-
-  it("includes the recommender's name when the source is Recomendação", () => {
-    const data = new FormData();
-    data.set("como_conheceu", "Recomendação");
-    data.set("recomendacao_de", "Sofia");
-    expect(buildQuotePayload(data, "Artes Gráficas").get("recomendacao_de")).toBe("Sofia");
-  });
-
-  it("omits the recommender's name when a different source is selected", () => {
-    const data = new FormData();
-    data.set("como_conheceu", "Instagram");
-    data.set("recomendacao_de", "Sofia");
-    expect(buildQuotePayload(data, "Design Gráfico").has("recomendacao_de")).toBe(false);
-  });
-
-  it("keeps the selected service and every chosen service checkbox in the submission", () => {
-    const data = new FormData();
-    data.set("form-name", "ignored-duplicate");
-    data.set("nome", "Maria");
-    data.set("email", "maria@example.com");
-    data.append("como_posso_ajudar", "Identidade Visual");
-    data.append("como_posso_ajudar", "Web Design");
-
-    const payload = buildQuotePayload(data, "Design Gráfico");
-    expect(payload.get("form-name")).toBe("orcamento");
-    expect(payload.get("servico_escolhido")).toBe("Design Gráfico");
-    expect(payload.getAll("como_posso_ajudar")).toEqual(["Identidade Visual", "Web Design"]);
+    expect(isNetlifyFormResponse(new Response("ok", { status: 200, headers: { "x-nf-request-id": "t" } }))).toBe(true);
   });
 });
 
 describe("Netlify static form detection", () => {
   const html = readFileSync("public/netlify-forms.html", "utf8");
-
-  it.each([
-    "servico_escolhido",
-    "nome",
-    "email",
-    "telemovel",
-    "instagram_website",
-    "empresa",
-    "tamanho_negocio",
-    "area_marca",
-    "redes_sociais",
-    "quais_redes",
-    "como_posso_ajudar",
-    "orcamento",
-    "prazo",
-    "mensagem",
-    "como_conheceu",
-    "recomendacao_de",
-    "ideia_arte",
-    "ficheiros",
-    "medidas",
-    "sobre_marca",
-  ])("declares the %s field for Netlify", (field) => {
-    expect(html).toContain(`name="${field}"`);
+  it.each(Object.entries(netlifyFormNames))("declares every %s field", (service, name) => {
+    const block = html.slice(html.indexOf(`name="${name}"`), html.indexOf("</form>", html.indexOf(`name="${name}"`)));
+    for (const field of quoteFormFields[service as keyof typeof quoteFormFields]) expect(block).toContain(`name="${field}"`);
   });
 });

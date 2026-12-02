@@ -6,7 +6,7 @@ import { useSiteLanguage } from "@/lib/site-language";
 import {
   buildQuotePayload,
   isNetlifyFormResponse,
-  NETLIFY_FORM_NAME,
+  netlifyFormNames,
   NETLIFY_FORM_ENDPOINT,
   parseQuoteService,
   quoteServiceKeys,
@@ -350,10 +350,11 @@ export function QuotePage() {
 
     setStatus("submitting");
     try {
-      const payload = buildQuotePayload(formData, serviceLabels[selected].submission);
+      const payload = buildQuotePayload(formData, selected, serviceLabels[selected].submission);
       const response = await fetch(NETLIFY_FORM_ENDPOINT, {
         method: "POST",
-        body: payload,
+        headers: payload.headers,
+        body: payload.body,
       });
       if (!isNetlifyFormResponse(response, await response.text())) throw new Error("Netlify form submission failed");
       form.reset();
@@ -425,16 +426,13 @@ export function QuotePage() {
           ) : (
             <form
               className="quote-form"
-              name={NETLIFY_FORM_NAME}
+              name={netlifyFormNames[selected]}
               method="POST"
-              encType="multipart/form-data"
               action={NETLIFY_FORM_ENDPOINT}
-              data-netlify="true"
-              data-netlify-honeypot="bot-field"
               noValidate
               onSubmit={submitForm}
             >
-              <input type="hidden" name="form-name" value={NETLIFY_FORM_NAME} />
+              <input type="hidden" name="form-name" value={netlifyFormNames[selected]} />
               <input type="hidden" name="servico_escolhido" value={serviceLabels[selected].submission} />
               <p className="quote-honeypot" aria-hidden="true">
                 <label>Não preencher / Do not fill <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
@@ -486,7 +484,7 @@ export function QuotePage() {
                         { value: "Sim", label: copy.yes },
                         { value: "Ainda não", label: copy.no },
                       ]}
-                      onChange={setHasSocial}
+                      onChange={(value) => { setHasSocial(value); setErrors((prev) => ({ ...prev, quais_redes: undefined })); }}
                     />
                     {hasSocial === "Sim" && (
                       <TextField id="quote-which-social" name="quais_redes" label={copy.whichSocial} error={errors["quais_redes"]} maxLength={500} placeholder={copy.whichSocialPlaceholder} />
@@ -516,7 +514,7 @@ export function QuotePage() {
                     value: option.value,
                     label: typeof option.label === "string" ? option.label : option.label[lang],
                   }))}
-                  onChange={setSource}
+                  onChange={(value) => { setSource(value); setErrors((prev) => ({ ...prev, recomendacao_de: undefined })); }}
                 />
                 {source === "Recomendação" && (
                   <TextField id="quote-referral" name="recomendacao_de" label={copy.referral} error={errors["recomendacao_de"]} maxLength={120} placeholder={copy.referralPlaceholder} />
