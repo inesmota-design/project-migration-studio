@@ -1,12 +1,12 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
   buildQuotePayload,
-  isNetlifyFormResponse,
-  NETLIFY_FORM_ENDPOINT,
-  netlifyFormNames,
+  isWeb3FormsSuccess,
+  WEB3FORMS_ACCESS_KEY,
+  WEB3FORMS_ENDPOINT,
   quoteFormFields,
+  quoteFormNames,
   parseQuoteService,
   quoteServiceForGroup,
   quoteSubmissionSchema,
@@ -36,69 +36,79 @@ describe("Quote form service selection", () => {
   });
 });
 
-describe("Quote form validation and payload", () => {
-  it("sends url-encoded text with form-name orcamento-<service> and joins multiple choices", () => {
+describe("Web3Forms payload", () => {
+  it("keeps the three requested form identities", () => {
+    expect(quoteFormNames).toEqual({
+      design: "orcamento-design",
+      "social-media": "orcamento-social",
+      "artes-graficas": "orcamento-artes",
+    });
+  });
+
+  it("posts JSON metadata to Web3Forms and joins multiple choices", () => {
     const data = new FormData();
     data.set("nome", "Maria");
     data.set("email", "maria@example.com");
     data.append("como_posso_ajudar", "Identidade Visual");
     data.append("como_posso_ajudar", "Web Design");
-    const p = buildQuotePayload(data, "design", "Design Gráfico");
-    expect(p.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
-    expect(typeof p.body).toBe("string");
-    expect(p.text.get("form-name")).toBe("orcamento-design");
-    expect(p.text.get("servico_escolhido")).toBe("Design Gráfico");
-    expect(p.text.get("como_posso_ajudar")).toBe("Identidade Visual, Web Design");
-    expect(buildQuotePayload(data, "social-media", "Social Media").text.get("form-name")).toBe("orcamento-social");
-    expect(buildQuotePayload(data, "artes-graficas", "Artes Gráficas").text.get("form-name")).toBe("orcamento-artes");
+    const payload = buildQuotePayload(data, "design", "Design Gráfico");
+    expect(WEB3FORMS_ENDPOINT).toBe("https://api.web3forms.com/submit");
+    expect(payload).toMatchObject({
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: "Novo pedido de orçamento — Design Gráfico",
+      from_name: "Maria",
+      replyto: "maria@example.com",
+      servico_escolhido: "Design Gráfico",
+      como_posso_ajudar: "Identidade Visual, Web Design",
+    });
+    expect(JSON.parse(JSON.stringify(payload))).toEqual(payload);
   });
-  it("posts to the site root", () => {
-    expect(NETLIFY_FORM_ENDPOINT).toBe("/");
-  });
+
   it("drops the recommender unless the source is Recomendação", () => {
     const data = new FormData();
     data.set("como_conheceu", "Recomendação");
     data.set("recomendacao_de", "Sofia");
-    expect(buildQuotePayload(data, "design", "x").text.get("recomendacao_de")).toBe("Sofia");
+    expect(buildQuotePayload(data, "design", "x")["recomendacao_de"]).toBe("Sofia");
     data.set("como_conheceu", "Instagram");
-    expect(buildQuotePayload(data, "design", "x").text.has("recomendacao_de")).toBe(false);
+    expect(buildQuotePayload(data, "design", "x")).not.toHaveProperty("recomendacao_de");
   });
+
   it("drops which networks unless the answer is Sim", () => {
     const data = new FormData();
     data.set("redes_sociais", "Ainda não");
     data.set("quais_redes", "Instagram");
-    expect(buildQuotePayload(data, "social-media", "x").text.has("quais_redes")).toBe(false);
+    expect(buildQuotePayload(data, "social-media", "x")).not.toHaveProperty("quais_redes");
     data.set("redes_sociais", "Sim");
-    expect(buildQuotePayload(data, "social-media", "x").text.get("quais_redes")).toBe("Instagram");
+    expect(buildQuotePayload(data, "social-media", "x")["quais_redes"]).toBe("Instagram");
   });
-  it("keeps attached art references by switching to multipart", () => {
+
+  it("sends an optional art reference link and never sends attachments", () => {
     const data = new FormData();
+    data.set("link_ficheiros", "https://drive.google.com/example");
     data.set("ficheiros", new File(["reference"], "ref.txt"));
-    const p = buildQuotePayload(data, "artes-graficas", "Artes Gráficas");
-    expect(p.body instanceof FormData).toBe(true);
-    if (!(p.body instanceof FormData)) return;
-    expect((p.body.get("ficheiros") as File).name).toBe("ref.txt");
-    expect(p.body.get("form-name")).toBe("orcamento-artes");
+    const payload = buildQuotePayload(data, "artes-graficas", "Artes Gráficas");
+    expect(payload["link_ficheiros"]).toBe("https://drive.google.com/example");
+    expect(payload).not.toHaveProperty("ficheiros");
+    expect(quoteFormFields["artes-graficas"]).toContain("link_ficheiros");
+    expect(quoteFormFields["artes-graficas"]).not.toContain("ficheiros");
   });
+
   it("ignores fields that don't belong to the chosen service", () => {
     const data = new FormData();
     data.set("area_marca", "Moda");
-    expect(buildQuotePayload(data, "artes-graficas", "x").text.has("area_marca")).toBe(false);
+    expect(buildQuotePayload(data, "artes-graficas", "x")).not.toHaveProperty("area_marca");
   });
+
   it("requires a name and a valid email", () => {
     expect(quoteSubmissionSchema.safeParse({ nome: "", email: "invalid" }).success).toBe(false);
     expect(quoteSubmissionSchema.safeParse({ nome: "Maria", email: "maria@example.com" }).success).toBe(true);
   });
-  it("does not mistake a normal HTML response for Netlify delivery", () => {
-    expect(isNetlifyFormResponse(new Response("ok", { status: 200 }))).toBe(false);
-    expect(isNetlifyFormResponse(new Response("ok", { status: 200, headers: { "x-nf-request-id": "t" } }))).toBe(true);
-  });
-});
 
-describe("Netlify static form detection", () => {
-  const html = readFileSync("public/netlify-forms.html", "utf8");
-  it.each(Object.entries(netlifyFormNames))("declares every %s field", (service, name) => {
-    const block = html.slice(html.indexOf(`name="${name}"`), html.indexOf("</form>", html.indexOf(`name="${name}"`)));
-    for (const field of quoteFormFields[service as keyof typeof quoteFormFields]) expect(block).toContain(`name="${field}"`);
+  it("accepts success only when Web3Forms returns the boolean true", () => {
+    expect(isWeb3FormsSuccess({ success: true })).toBe(true);
+    expect(isWeb3FormsSuccess({ success: false })).toBe(false);
+    expect(isWeb3FormsSuccess({ success: "true" })).toBe(false);
+    expect(isWeb3FormsSuccess({})).toBe(false);
+    expect(isWeb3FormsSuccess(null)).toBe(false);
   });
 });

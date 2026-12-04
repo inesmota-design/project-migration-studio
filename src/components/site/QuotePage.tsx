@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useSiteLanguage } from "@/lib/site-language";
 import {
   buildQuotePayload,
-  isNetlifyFormResponse,
-  netlifyFormNames,
-  NETLIFY_FORM_ENDPOINT,
+  isWeb3FormsSuccess,
+  quoteFormNames,
+  WEB3FORMS_ENDPOINT,
   parseQuoteService,
   quoteServiceKeys,
   quoteQuestionVisibility,
@@ -57,7 +57,8 @@ const quoteCopy = {
     budgetPlaceholder: "Escreve o valor ou intervalo que tens disponível",
     artDetails: "Fala-me melhor do que procuras :)",
     artPlaceholder: "Descreve a ideia do desenho, ilustração ou peça que tens em mente.",
-    files: "Anexar ficheiros",
+    fileLink: "Link para ficheiros ou referências (Drive, WeTransfer, Dropbox…)",
+    fileLinkPlaceholder: "https://drive.google.com/… ou https://wetransfer.com/…",
     dimensions: "Que medidas procuras?",
     dimensionsPlaceholder: "Ex.: A4 ou 30 × 40 cm",
     brandDetails: "Fala-me um pouco da tua marca :)",
@@ -116,7 +117,8 @@ const quoteCopy = {
     budgetPlaceholder: "Write the amount or range you have available",
     artDetails: "Tell me more about what you're looking for :)",
     artPlaceholder: "Describe the drawing, illustration or piece you have in mind.",
-    files: "Attach files",
+    fileLink: "Link to files or references (Drive, WeTransfer, Dropbox…)",
+    fileLinkPlaceholder: "https://drive.google.com/… or https://wetransfer.com/…",
     dimensions: "What dimensions are you looking for?",
     dimensionsPlaceholder: "E.g. A4 or 30 × 40 cm",
     brandDetails: "Tell me a little about your brand :)",
@@ -344,19 +346,20 @@ export function QuotePage() {
 
     setErrors({});
     if (formData.get("bot-field")) {
-      setStatus("success");
+      setStatus("idle");
       return;
     }
 
     setStatus("submitting");
     try {
       const payload = buildQuotePayload(formData, selected, serviceLabels[selected].submission);
-      const response = await fetch(NETLIFY_FORM_ENDPOINT, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
-        headers: payload.headers,
-        body: payload.body,
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
       });
-      if (!isNetlifyFormResponse(response, await response.text())) throw new Error("Netlify form submission failed");
+      const result: unknown = await response.json();
+      if (!response.ok || !isWeb3FormsSuccess(result)) throw new Error("Web3Forms submission failed");
       form.reset();
       setHasSocial("");
       setSource("");
@@ -426,13 +429,12 @@ export function QuotePage() {
           ) : (
             <form
               className="quote-form"
-              name={netlifyFormNames[selected]}
+              name={quoteFormNames[selected]}
               method="POST"
-              action={NETLIFY_FORM_ENDPOINT}
+              action={WEB3FORMS_ENDPOINT}
               noValidate
               onSubmit={submitForm}
             >
-              <input type="hidden" name="form-name" value={netlifyFormNames[selected]} />
               <input type="hidden" name="servico_escolhido" value={serviceLabels[selected].submission} />
               <p className="quote-honeypot" aria-hidden="true">
                 <label>Não preencher / Do not fill <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
@@ -496,10 +498,7 @@ export function QuotePage() {
 
                 {questions.artDetails && <>
                   <TextField id="quote-art-details" name="ideia_arte" label={copy.artDetails} error={errors["ideia_arte"]} maxLength={2000} placeholder={copy.artPlaceholder} multiline />
-                  <div className="quote-field">
-                    <label htmlFor="quote-files" className="quote-field-label"><span>{copy.files}</span><small>{copy.optional}</small></label>
-                    <input id="quote-files" name="ficheiros" type="file" multiple />
-                  </div>
+                  <TextField id="quote-file-link" name="link_ficheiros" label={copy.fileLink} optionalLabel={copy.optional} error={errors["link_ficheiros"]} maxLength={1000} placeholder={copy.fileLinkPlaceholder} />
                   <TextField id="quote-dimensions" name="medidas" label={copy.dimensions} error={errors["medidas"]} maxLength={160} placeholder={copy.dimensionsPlaceholder} />
                 </>}
                 {questions.brandDetails && <TextField id="quote-brand-details" name="sobre_marca" label={copy.brandDetails} error={errors["sobre_marca"]} maxLength={2000} placeholder={copy.brandPlaceholder} multiline />}

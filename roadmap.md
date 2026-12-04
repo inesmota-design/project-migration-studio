@@ -13,6 +13,7 @@
 - [x] Nov 20: new CVs + letter, Sérgio link, EN "focus", section order, Solverde link, inesmotadesign.com metadata, services in HTML + card summary, mobile performance, contrast
 - [ ] Code-split below-the-fold sections (not done: the page is one component; needs a larger refactor)
 - [x] Remove delivery time and price from every service dialog; keep description, deliverables and quote CTA
-- [x] Add bilingual /orcamento page with service preselection, dynamic questions and Netlify Forms delivery
+- [x] Add bilingual /orcamento page with service preselection and dynamic questions
+- [x] Replace Netlify Forms with Web3Forms JSON delivery and replace art attachments with an optional reference link
 - [x] Verify service links, form validation/submission states, mobile/desktop layouts and metadata
-- [ ] Confirm a real Netlify Forms delivery (blocked: the custom domain is on Netlify, but the static form is unprocessed and its POST returns 404; the owner must enable form detection in Netlify Forms and redeploy, then check stored submissions and notification settings)
+- [ ] Confirm a real Web3Forms delivery in the published site and its arrival in the owner's email

@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const NETLIFY_FORM_ENDPOINT = "/";
+export const WEB3FORMS_ACCESS_KEY = "214c9035-6b83-4ef0-b0d6-e52f0f0e1de5";
+export const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
 export const quoteServiceKeys = ["design", "social-media", "artes-graficas"] as const;
 export type QuoteServiceKey = (typeof quoteServiceKeys)[number];
 
@@ -8,7 +10,7 @@ export function quoteServiceForGroup(groupIndex: number): QuoteServiceKey {
   return quoteServiceKeys[groupIndex] ?? "design";
 }
 
-export const netlifyFormNames: Record<QuoteServiceKey, string> = {
+export const quoteFormNames: Record<QuoteServiceKey, string> = {
   design: "orcamento-design",
   "social-media": "orcamento-social",
   "artes-graficas": "orcamento-artes",
@@ -17,14 +19,12 @@ export const netlifyFormNames: Record<QuoteServiceKey, string> = {
 const commonFields = ["servico_escolhido", "nome", "email", "telemovel", "instagram_website", "empresa"] as const;
 const closingFields = ["como_posso_ajudar", "mensagem", "como_conheceu", "recomendacao_de"] as const;
 
-/** Every real field per service, conditional ones included; shared by the hidden Netlify forms and the payload. */
+/** Every real field per service, conditional ones included; shared by the form and its JSON payload. */
 export const quoteFormFields: Record<QuoteServiceKey, readonly string[]> = {
   design: [...commonFields, "tamanho_negocio", "area_marca", "orcamento", "prazo", ...closingFields],
   "social-media": [...commonFields, "tamanho_negocio", "redes_sociais", "quais_redes", "sobre_marca", "orcamento", ...closingFields],
-  "artes-graficas": [...commonFields, "ideia_arte", "ficheiros", "medidas", "prazo", ...closingFields],
+  "artes-graficas": [...commonFields, "ideia_arte", "link_ficheiros", "medidas", "prazo", ...closingFields],
 };
-
-export const quoteMultilineFields = new Set(["mensagem", "ideia_arte", "sobre_marca"]);
 
 export function parseQuoteService(value: string | undefined): QuoteServiceKey {
   return quoteServiceKeys.includes(value as QuoteServiceKey)
@@ -44,7 +44,7 @@ export function quoteQuestionVisibility(service: QuoteServiceKey) {
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 
-/** Browser-side validation; Netlify performs the final form submission handling. */
+/** Browser-side validation; Web3Forms performs the final form submission handling. */
 export const quoteSubmissionSchema = z.object({
   nome: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255),
@@ -61,47 +61,37 @@ export const quoteSubmissionSchema = z.object({
   mensagem: optionalText(2000),
   recomendacao_de: optionalText(120),
   ideia_arte: optionalText(2000),
+  link_ficheiros: optionalText(1000),
   medidas: optionalText(160),
   sobre_marca: optionalText(2000),
 }).passthrough();
 
-/** Avoid treating a host's HTML fallback page as a successful Netlify submission. */
-export function isNetlifyFormResponse(response: Response, body: string = "") {
-  const server = response.headers.get("server")?.toLowerCase() ?? "";
-  const isFallbackPage = /<form\b|<script\b/i.test(body);
-  return response.ok && !isFallbackPage && Boolean(response.headers.get("x-nf-request-id") || server.includes("netlify"));
+export function isWeb3FormsSuccess(payload: unknown): boolean {
+  return typeof payload === "object" && payload !== null && "success" in payload && payload.success === true;
 }
 
 /**
- * Text answers go url-encoded to "/" with form-name orcamento-<service>; multi-choice answers are
- * joined with ", ". Conditional answers are dropped when the answer that reveals them changed.
- * Attached files cannot be url-encoded, so a submission with files is sent as multipart instead.
+ * Build the Web3Forms JSON payload. Multi-choice answers are joined with ", " and
+ * conditional answers are dropped when the answer that reveals them has changed.
  */
 export function buildQuotePayload(formData: FormData, service: QuoteServiceKey, serviceLabel: string) {
-  const allowed = quoteFormFields[service];
-  const text = new URLSearchParams();
-  text.set("form-name", netlifyFormNames[service]);
-  text.set("servico_escolhido", serviceLabel);
-  const files: File[] = [];
+  const payload: Record<string, string> = {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: `Novo pedido de orçamento — ${serviceLabel}`,
+    from_name: String(formData.get("nome") ?? "").trim(),
+    replyto: String(formData.get("email") ?? "").trim(),
+    servico_escolhido: serviceLabel,
+  };
 
-  for (const key of allowed) {
+  for (const key of quoteFormFields[service]) {
     if (key === "servico_escolhido") continue;
     if (key === "recomendacao_de" && formData.get("como_conheceu") !== "Recomendação") continue;
     if (key === "quais_redes" && formData.get("redes_sociais") !== "Sim") continue;
-    const values = formData.getAll(key);
-    if (key === "ficheiros") {
-      values.forEach((value) => { if (typeof value !== "string" && value.size > 0) files.push(value); });
-      continue;
-    }
-    const joined = values.filter((v): v is string => typeof v === "string" && v.trim() !== "").join(", ");
-    if (joined) text.set(key, joined);
+    const joined = formData.getAll(key)
+      .filter((value): value is string => typeof value === "string" && value.trim() !== "")
+      .join(", ");
+    if (joined) payload[key] = joined;
   }
 
-  if (files.length === 0) {
-    return { body: text.toString(), headers: { "Content-Type": "application/x-www-form-urlencoded" } as Record<string, string>, text };
-  }
-  const multipart = new FormData();
-  text.forEach((value, key) => multipart.append(key, value));
-  files.forEach((file) => multipart.append("ficheiros", file));
-  return { body: multipart, headers: {} as Record<string, string>, text };
+  return payload;
 }
