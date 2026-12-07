@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Use black service cards with white text and blue hover states; remove the page-wide link from PDF page 13 while preserving its button links; verified desktop/mobile
 - [x] Add an in-card scrolling PDF viewer with fullscreen, download and working embedded links; restyle Services on white and update the offered services; verified on desktop/mobile
 - [x] Update privacy labels, keep quote/CV links only in the expanded menu, open the supplied Social Media PDF and correct work-filter hover contrast; verified desktop/mobile and PDF response
 - [x] Adjust Arts and Social Media questions, add art references/uploads and dimensions, tighten quote titles, and add home quote links; verified PT/EN on mobile and desktop, including multipart attachment submission and honest delivery error
