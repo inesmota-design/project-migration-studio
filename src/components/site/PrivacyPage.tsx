@@ -9,9 +9,9 @@ type PrivacySection = { title: string; paragraphs: string[]; links?: PrivacyLink
 const privacyCopy = {
   pt: {
     back: "Voltar à página inicial",
-    eyebrow: "Privacidade e proteção de dados",
+    eyebrow: "Privacidade e Proteção de dados",
     title: "Privacidade e",
-    accent: "RGPD.",
+    accent: "Proteção de dados",
     updated: "Última atualização: 7 de dezembro de 2026.",
     intro:
       "Esta página explica que dados são tratados quando visitas este site ou envias um pedido de orçamento, por que motivo são necessários e como podes exercer os teus direitos.",
@@ -88,7 +88,7 @@ const privacyCopy = {
     back: "Back to the home page",
     eyebrow: "Privacy and data protection",
     title: "Privacy and",
-    accent: "GDPR.",
+    accent: "data protection",
     updated: "Last updated: December 7, 2026.",
     intro:
       "This page explains what data is processed when you visit this site or send a quote request, why it is needed and how you can exercise your rights.",

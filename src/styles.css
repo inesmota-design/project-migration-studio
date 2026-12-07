@@ -1871,7 +1871,7 @@ footer > a:last-child {
   font: 400 11px/16px "Archivo"; text-transform: uppercase; color: var(--stone); cursor: pointer;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.work-filters button:hover { border-color: var(--blue); color: var(--cream); }
+.work-filters button:hover { border-color: var(--blue); color: var(--blue); }
 .work-filters button.active { background: var(--blue); border-color: var(--blue); color: var(--cream); }
 
 /* Clickable services */
@@ -1923,8 +1923,9 @@ footer > a:last-child {
 }
 
 /* Contrast (WCAG AA) tweaks: same look, slightly stronger tones */
-.work-filters button { color: #6b685f; }
-.work-filters button:hover, .work-filters button.active { color: var(--cream); }
+.work-filters button { color: var(--blue); }
+.work-filters button:hover { color: var(--blue); }
+.work-filters button.active { color: var(--cream); }
 .career-row:nth-of-type(2), .career-row:nth-of-type(4), .author > span { background: #b93f0d; }
 .career-row:nth-of-type(2), .career-row:nth-of-type(4) { --career-muted: rgba(255, 255, 255, 0.92); }
 .contact-details span, .socials > span, .contact-phone > span { color: rgba(255, 255, 255, 0.8); }
@@ -2522,6 +2523,9 @@ footer.quote-footer p:last-child {
 }
 .nav-cv {
   gap: 7px;
+}
+.nav:not(.open) > .nav-menu-only {
+  display: none;
 }
 .nav.open > a.nav-cv {
   white-space: nowrap;

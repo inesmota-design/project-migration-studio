@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { PrivacyPage } from "@/components/site/PrivacyPage";
 
-const title = "Privacidade e RGPD | Inês Mota";
+const title = "Privacidade e Proteção de dados | Inês Mota";
 const description =
   "Informação sobre privacidade, proteção de dados, pedidos de orçamento, cookies e direitos dos visitantes do portefólio de Inês Mota.";
 const url = "https://inesmotadesign.com/rgpd";

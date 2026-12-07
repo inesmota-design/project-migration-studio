@@ -536,7 +536,7 @@ export function QuotePage() {
                 <span aria-hidden="true">↗</span>
               </Button>
               <p className="quote-privacy-note">
-                {copy.privacyNote} <Link to="/rgpd">RGPD</Link>.
+                {copy.privacyNote} <Link to="/rgpd">{isEnglish ? "Privacy and data protection" : "Privacidade e Proteção de dados"}</Link>.
               </p>
             </form>
           )}
@@ -546,7 +546,7 @@ export function QuotePage() {
       <footer className="quote-footer">
         <p>© 2026 Inês Mota. {copy.rights}</p>
         <div className="quote-footer-links">
-          <Link to="/rgpd">RGPD</Link>
+          <Link to="/rgpd">{isEnglish ? "Privacy and data protection" : "Privacidade e Proteção de dados"}</Link>
           <Link to="/">{copy.home} ↗</Link>
         </div>
       </footer>

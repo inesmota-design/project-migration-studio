@@ -6,6 +6,7 @@ import { quoteServiceForGroup } from "@/lib/quote-form";
 import { splitTestimonialQuote, testimonials } from "@/lib/testimonials";
 import { serviceDetails } from "./service-details";
 import { CountUp, ScrollRevealText } from "./AboutAnimations";
+import socialMediaPortfolio from "@/assets/portfolio-social-media.pdf.asset.json";
 
 type Category = "identity" | "social" | "posters" | "merch" | "art";
 export const categoryLabels: Record<Category | "all", { pt: string; en: string }> = {
@@ -26,7 +27,7 @@ export const projects: Project[] = [
   {
     pt: "Portfólio Social Media",
     en: "Social Media Portfolio",
-    href: "https://www.behance.net/gallery/259047859/Social-Media-Portfolio",
+    href: socialMediaPortfolio.url,
     image: "/assets/projects/social-media.webp",
     category: "social",
   },
@@ -584,11 +585,11 @@ export function PortfolioPage() {
               {copy.nav[index]}
             </a>
           ))}
-          <Link to="/orcamento" search={{ servico: "design" }} onClick={() => setMenuOpen(false)}>
+          <Link className="nav-menu-only" to="/orcamento" search={{ servico: "design" }} onClick={() => setMenuOpen(false)}>
             {isEnglish ? "Request a quote" : "Pedir orçamento"}
           </Link>
           <a
-            className="nav-cv"
+            className="nav-cv nav-menu-only"
             href={isEnglish ? "/assets/cv-inesmota-2026-en.pdf" : "/assets/cv-inesmota-2026-pt.pdf"}
             download={isEnglish ? "cv-inesmota-2026-en.pdf" : "cv-inesmota-2026-pt.pdf"}
             onClick={() => setMenuOpen(false)}
@@ -725,7 +726,7 @@ export function PortfolioPage() {
               href={project.href}
               target="_blank"
               rel="noreferrer"
-              aria-label={`${copy.projectLabel} ${project.title} ${copy.projectOnBehance}`}
+              aria-label={`${copy.projectLabel} ${project.title}${project.category === "social" ? " (PDF)" : ` ${copy.projectOnBehance}`}`}
             >
               <div className="project-art">
                 <img
@@ -1092,7 +1093,7 @@ export function PortfolioPage() {
       <footer>
         <p>© 2026 Inês Mota. {copy.rights}</p>
         <div className="footer-links">
-          <Link to="/rgpd">RGPD</Link>
+          <Link to="/rgpd">{isEnglish ? "Privacy and data protection" : "Privacidade e Proteção de dados"}</Link>
           <a
             href="#top"
             onClick={(event) => {

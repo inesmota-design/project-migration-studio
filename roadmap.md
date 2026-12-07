@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Update privacy labels, keep quote/CV links only in the expanded menu, open the supplied Social Media PDF and correct work-filter hover contrast; verified desktop/mobile and PDF response
 - [x] Adjust Arts and Social Media questions, add art references/uploads and dimensions, tighten quote titles, and add home quote links; verified PT/EN on mobile and desktop, including multipart attachment submission and honest delivery error
 - [x] Simplify all quote page headings, navigation and service selectors in PT/EN; add the referral name field
 - [x] Investigate the failed quote submission against the actual Netlify deployment
