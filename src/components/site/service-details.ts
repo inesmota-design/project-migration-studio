@@ -46,59 +46,23 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     { pt: "2 a 4 semanas", en: "2 to 4 weeks" },
     { pt: "A partir de 250€ (por produto ou rótulo)", en: "From €250 (per product or label)" },
   ),
-  "Design Editorial & Cartazes": s(
+  "Design Editorial": s(
     { pt: "Layout de materiais com mais conteúdo, como menus, folhetos, brochuras, catálogos, revistas e apresentações, com hierarquia clara e leitura agradável.", en: "Layout for content-rich materials such as menus, flyers, brochures, catalogues, magazines and presentations, with clear hierarchy and pleasant reading." },
     [["Estrutura e grelha de paginação", "Structure and layout grid"], ["Design e paginação completa", "Full design and layout"], ["Tratamento de imagens e texto", "Image and text treatment"], ["Ficheiros finais para impressão e/ou digital", "Final files for print and/or digital"], R],
     { pt: "1 a 3 semanas, conforme o número de páginas", en: "1 to 3 weeks, depending on page count" },
     { pt: "A partir de 180€", en: "From €180" },
   ),
-  "Motion Design": s(
-    { pt: "Animação gráfica para dar vida à tua marca: animação de logótipo, vídeos curtos, anúncios e conteúdos animados para redes sociais.", en: "Motion graphics that bring your brand to life: logo animation, short videos, ads and animated social media content." },
-    [["Guião visual simples (storyboard)", "Simple visual script (storyboard)"], ["Animação final em formato MP4 (e adaptações para os formatos necessários)", "Final animation in MP4 (plus required format adaptations)"], ["Música ou som de biblioteca livre de direitos, quando aplicável", "Royalty-free music or sound, when applicable"], R],
-    { pt: "1 a 2 semanas", en: "1 to 2 weeks" },
-    { pt: "A partir de 150€ (animação até 15 segundos)", en: "From €150 (animation up to 15 seconds)" },
-  ),
-  "Email Marketing": s(
-    { pt: "Design de newsletters e emails que se leem bem em qualquer dispositivo e levam o leitor a agir.", en: "Newsletter and email design that reads well on any device and moves the reader to act." },
-    [["Template personalizado com a tua identidade", "Custom template with your identity"], ["Design adaptado a desktop e mobile", "Design adapted to desktop and mobile"], ["Preparação para a tua plataforma (Mailchimp, Brevo, etc.)", "Setup for your platform (Mailchimp, Brevo, etc.)"], R],
-    { pt: "3 a 7 dias úteis", en: "3 to 7 working days" },
-    { pt: "A partir de 90€ (por template)", en: "From €90 (per template)" },
-  ),
-  "Web Design": s(
-    { pt: "Design de sites e landing pages pensados na experiência do utilizador e no objetivo do negócio: ser encontrado, transmitir confiança e gerar contactos.", en: "Websites and landing pages designed around user experience and business goals: being found, building trust and generating leads." },
-    [["Estrutura e wireframes", "Structure and wireframes"], ["Design de interface em desktop e mobile", "Interface design for desktop and mobile"], ["Sistema visual (cores, tipografia, componentes)", "Visual system (colours, typography, components)"], ["Implementação ou entrega dos ficheiros de design, conforme combinado", "Build or design file hand-off, as agreed"], ["Recomendações base de SEO", "Basic SEO recommendations"], R],
-    { pt: "2 a 6 semanas, conforme o número de páginas", en: "2 to 6 weeks, depending on page count" },
-    { pt: "A partir de 600€ (landing page ou site de uma página)", en: "From €600 (landing page or one-page site)" },
-  ),
-  "Artes Finais": s(
-    { pt: "Preparação técnica dos ficheiros para impressão, para que tudo saia como foi desenhado: sangrias, margens, cores e resolução.", en: "Technical preparation of print files so everything comes out as designed: bleed, margins, colours and resolution." },
-    [["Verificação e ajuste técnico", "Technical check and adjustment"], ["Conversão de cor (CMYK/Pantone, se aplicável)", "Colour conversion (CMYK/Pantone, if applicable)"], ["Ficheiros finais em PDF e formatos de produção", "Final PDF and production files"], ["Contacto com a gráfica, se necessário", "Liaison with the printer, if needed"]],
-    { pt: "1 a 3 dias úteis", en: "1 to 3 working days" },
-    { pt: "A partir de 40€", en: "From €40" },
-  ),
-  "Captação de Conteúdos": s(
-    { pt: "Fotografia e vídeo feitos de propósito para as tuas redes, com estilo coerente com a marca e prontos a publicar.", en: "Photo and video made specifically for your channels, consistent with your brand and ready to post." },
-    [["Preparação da sessão (ideias e lista de planos)", "Session prep (ideas and shot list)"], ["Sessão de captação no local", "On-location shoot"], ["Seleção e tratamento básico das melhores imagens e vídeos", "Selection and basic editing of the best images and videos"], ["Entrega em alta resolução", "High-resolution delivery"]],
-    { pt: "Sessão agendada em 1 a 2 semanas; entrega em 3 a 5 dias úteis após a captação", en: "Session booked within 1 to 2 weeks; delivery 3 to 5 working days after the shoot" },
-    { pt: "A partir de 120€ (por sessão de meio dia, na zona do Porto)", en: "From €120 (per half-day session, Porto area)" },
-  ),
-  "Edição de Imagem e Vídeo": s(
-    { pt: "Tratamento profissional de fotografias e edição de vídeos, desde reels e stories até vídeos promocionais curtos.", en: "Professional photo retouching and video editing, from reels and stories to short promo videos." },
-    [["Edição e correção de cor", "Editing and colour correction"], ["Cortes, legendas, música e transições (vídeo)", "Cuts, captions, music and transitions (video)"], ["Formatos adaptados a cada rede social", "Formats adapted to each platform"], R],
-    { pt: "2 a 5 dias úteis por conteúdo", en: "2 to 5 working days per piece" },
-    { pt: "A partir de 35€ (por vídeo) e a partir de 8€ (por imagem)", en: "From €35 (per video) and from €8 (per image)" },
+  "Captação e Edição de Imagem e Vídeo": s(
+    { pt: "Num único serviço, capto conteúdos de imagem e vídeo para a tua marca e faço a edição de imagem e vídeo, entregando conteúdos tratados e prontos a publicar.", en: "In one combined service, I produce image and video content for your brand and edit both images and videos, delivering polished content that is ready to publish." },
+    [["Preparação da sessão (ideias e lista de planos)", "Session preparation (ideas and shot list)"], ["Captação de fotografias e vídeos no local", "On-location photo and video production"], ["Seleção, edição e correção de cor das imagens e vídeos", "Image and video selection, editing and colour correction"], ["Cortes, legendas, música e transições para vídeo", "Video cuts, captions, music and transitions"], ["Formatos adaptados a cada rede social", "Formats adapted to each social platform"], R],
+    { pt: "Prazo definido conforme a captação e o volume de edição", en: "Timing agreed according to the shoot and editing volume" },
+    { pt: "Orçamento para captação e edição em conjunto", en: "Quote for combined production and editing" },
   ),
   "Planos Estratégicos": s(
     { pt: "Um plano claro para as tuas redes sociais: o que comunicar, a quem, com que tom e com que frequência, ligado aos teus objetivos de negócio.", en: "A clear plan for your social media: what to say, to whom, in what tone and how often, tied to your business goals." },
     [["Análise da presença atual e da concorrência", "Analysis of current presence and competitors"], ["Definição de público-alvo, tom de voz e pilares de conteúdo", "Target audience, tone of voice and content pillars"], ["Calendário editorial do primeiro mês", "First-month editorial calendar"], ["Recomendações de formatos e frequência", "Format and frequency recommendations"], ["Documento final em PDF e reunião de apresentação", "Final PDF and presentation meeting"]],
     { pt: "1 a 2 semanas", en: "1 to 2 weeks" },
     { pt: "A partir de 250€", en: "From €250" },
-  ),
-  "Análise de Resultados": s(
-    { pt: "Perceber o que está a funcionar e o que não está. Transformo os números das tuas redes em decisões concretas.", en: "Understand what is working and what isn't. I turn your social media numbers into concrete decisions." },
-    [["Relatório com as principais métricas (alcance, engagement, crescimento)", "Report with key metrics (reach, engagement, growth)"], ["Análise dos conteúdos com melhor e pior desempenho", "Analysis of best and worst performing content"], ["Recomendações de melhoria", "Improvement recommendations"], ["Apresentação dos resultados (opcional)", "Results presentation (optional)"]],
-    { pt: "3 a 5 dias úteis", en: "3 to 5 working days" },
-    { pt: "A partir de 90€ (relatório pontual) · incluído nos planos de gestão mensal", en: "From €90 (one-off report) · included in monthly management plans" },
   ),
   "Gestão de Redes": s(
     { pt: "Cuido das tuas redes sociais do início ao fim, para que possas concentrar-te no teu negócio e manter uma presença consistente e profissional.", en: "I look after your social media end to end, so you can focus on your business while keeping a consistent, professional presence." },

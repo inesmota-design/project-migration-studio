@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { useSiteLanguage } from "@/lib/site-language";
@@ -6,7 +6,9 @@ import { quoteServiceForGroup } from "@/lib/quote-form";
 import { splitTestimonialQuote, testimonials } from "@/lib/testimonials";
 import { serviceDetails } from "./service-details";
 import { CountUp, ScrollRevealText } from "./AboutAnimations";
-import socialMediaPortfolio from "@/assets/portfolio-social-media.pdf.asset.json";
+
+const PortfolioPdfViewer = lazy(() => import("./PortfolioPdfViewer"));
+const SOCIAL_MEDIA_PDF = "/assets/portfolio-social-media-ines-mota.pdf";
 
 type Category = "identity" | "social" | "posters" | "merch" | "art";
 export const categoryLabels: Record<Category | "all", { pt: string; en: string }> = {
@@ -22,14 +24,15 @@ const BEHANCE = "https://www.behance.net/inesmotadesign";
 /** Resized WebP copy of a site image, e.g. /a/b.jpg -> /a/b-808.webp */
 const variant = (src: string, w: number) => src.replace(/\.(jpe?g|png|webp)$/, `-${w}.webp`);
 
-type Project = { pt: string; en: string; href: string; image: string; category: Category };
+type Project = { pt: string; en: string; href: string; image: string; category: Category; pdf?: boolean };
 export const projects: Project[] = [
   {
     pt: "Portfólio Social Media",
     en: "Social Media Portfolio",
-    href: socialMediaPortfolio.url,
+    href: SOCIAL_MEDIA_PDF,
     image: "/assets/projects/social-media.webp",
     category: "social",
+    pdf: true,
   },
   {
     pt: "Marina Póvoa de Varzim",
@@ -98,21 +101,15 @@ export const serviceGroups = [
       "Cartazes Publicitários",
       "Merchandising",
       "Packaging",
-      "Design Editorial & Cartazes",
-      "Motion Design",
-      "Email Marketing",
-      "Web Design",
-      "Artes Finais",
+      "Design Editorial",
     ],
   },
   {
     number: "02",
     title: "Social Media",
     items: [
-      "Captação de Conteúdos",
-      "Edição de Imagem e Vídeo",
+      "Captação e Edição de Imagem e Vídeo",
       "Planos Estratégicos",
-      "Análise de Resultados",
       "Gestão de Redes",
       "Design de Posts",
     ],
@@ -238,20 +235,14 @@ export const englishServiceGroups = [
       "Advertising Posters",
       "Merchandising",
       "Packaging",
-      "Editorial Design & Posters",
-      "Motion Design",
-      "Email Marketing",
-      "Web Design",
-      "Print Production",
+      "Editorial Design",
     ],
   },
   {
     title: "Social Media",
     items: [
-      "Content Production",
-      "Image & Video Editing",
+      "Image & Video Production and Editing",
       "Strategic Planning",
-      "Performance Analysis",
       "Social Media Management",
       "Post Design",
     ],
@@ -311,8 +302,10 @@ export function PortfolioPage() {
   const [openQuote, setOpenQuote] = useState<string | null>(null);
   const [filter, setFilter] = useState<Category | "all">("all");
   const [openService, setOpenService] = useState<string | null>(null);
+  const [portfolioOpen, setPortfolioOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const serviceDialogRef = useRef<HTMLDialogElement>(null);
+  const portfolioDialogRef = useRef<HTMLDialogElement>(null);
 
   // On mobile, external links open in the same tab so the back button returns to the site;
   // on desktop they keep opening in a new tab.
@@ -384,6 +377,36 @@ export function PortfolioPage() {
     if (openService && !dialog.open) dialog.showModal();
     if (!openService && dialog.open) dialog.close();
   }, [openService]);
+
+  useEffect(() => {
+    const dialog = portfolioDialogRef.current;
+    if (!dialog) return;
+    if (portfolioOpen && !dialog.open) dialog.showModal();
+    if (!portfolioOpen && dialog.open) dialog.close();
+  }, [portfolioOpen]);
+
+  const closePortfolio = () => {
+    const dialog = portfolioDialogRef.current;
+    if (dialog && document.fullscreenElement === dialog) void document.exitFullscreen();
+    dialog?.classList.remove("is-expanded");
+    setPortfolioOpen(false);
+  };
+
+  const togglePortfolioFullscreen = async () => {
+    const dialog = portfolioDialogRef.current;
+    if (!dialog) return;
+    try {
+      if (document.fullscreenElement === dialog) {
+        await document.exitFullscreen();
+      } else if (dialog.requestFullscreen) {
+        await dialog.requestFullscreen();
+      } else {
+        dialog.classList.toggle("is-expanded");
+      }
+    } catch {
+      dialog.classList.toggle("is-expanded");
+    }
+  };
 
   const isEnglish = language === "EN";
 
@@ -724,9 +747,14 @@ export function PortfolioPage() {
               className="project-card"
               key={`${project.href}-${index}`}
               href={project.href}
-              target="_blank"
+              target={project.pdf ? "_self" : "_blank"}
               rel="noreferrer"
-              aria-label={`${copy.projectLabel} ${project.title}${project.category === "social" ? " (PDF)" : ` ${copy.projectOnBehance}`}`}
+              aria-haspopup={project.pdf ? "dialog" : undefined}
+              onClick={project.pdf ? (event) => {
+                event.preventDefault();
+                setPortfolioOpen(true);
+              } : undefined}
+              aria-label={`${copy.projectLabel} ${project.title}${project.pdf ? " (PDF)" : ` ${copy.projectOnBehance}`}`}
             >
               <div className="project-art">
                 <img
@@ -1040,6 +1068,42 @@ export function PortfolioPage() {
             );
           }),
         )}
+      </dialog>
+
+      <dialog
+        ref={portfolioDialogRef}
+        className="portfolio-pdf-dialog"
+        aria-labelledby="portfolio-pdf-title"
+        onClose={() => setPortfolioOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closePortfolio();
+        }}
+      >
+        <div className="portfolio-pdf-shell">
+          <div className="portfolio-pdf-toolbar">
+            <div>
+              <p>{isEnglish ? "Selected work · PDF" : "Trabalho selecionado · PDF"}</p>
+              <h2 id="portfolio-pdf-title">{isEnglish ? "Social Media Portfolio" : "Portfólio Social Media"}</h2>
+            </div>
+            <div className="portfolio-pdf-actions">
+              <button type="button" className="portfolio-pdf-control" onClick={() => void togglePortfolioFullscreen()}>
+                <span aria-hidden="true">⛶</span>
+                {isEnglish ? "Full screen" : "Ecrã inteiro"}
+              </button>
+              <a className="portfolio-pdf-control" href={SOCIAL_MEDIA_PDF} download="portfolio-social-media-ines-mota.pdf">
+                {isEnglish ? "Download PDF" : "Descarregar PDF"} <Arrow direction="down" />
+              </a>
+              <button type="button" className="portfolio-pdf-close" onClick={closePortfolio} aria-label={isEnglish ? "Close portfolio" : "Fechar portfólio"}>
+                ×
+              </button>
+            </div>
+          </div>
+          {portfolioOpen ? (
+            <Suspense fallback={<p className="portfolio-pdf-status" role="status">{isEnglish ? "Loading portfolio…" : "A carregar portfólio…"}</p>}>
+              <PortfolioPdfViewer file={SOCIAL_MEDIA_PDF} language={language} />
+            </Suspense>
+          ) : null}
+        </div>
       </dialog>
 
       <section className="section contact" id="contactos">

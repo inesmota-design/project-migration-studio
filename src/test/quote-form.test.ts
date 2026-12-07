@@ -50,7 +50,7 @@ describe("Web3Forms payload", () => {
     data.set("nome", "Maria");
     data.set("email", "maria@example.com");
     data.append("como_posso_ajudar", "Identidade Visual");
-    data.append("como_posso_ajudar", "Web Design");
+    data.append("como_posso_ajudar", "Design Editorial");
     const payload = buildQuotePayload(data, "design", "Design Gráfico");
     expect(WEB3FORMS_ENDPOINT).toBe("https://api.web3forms.com/submit");
     expect(payload).toMatchObject({
@@ -59,7 +59,7 @@ describe("Web3Forms payload", () => {
       from_name: "Maria",
       replyto: "maria@example.com",
       servico_escolhido: "Design Gráfico",
-      como_posso_ajudar: "Identidade Visual, Web Design",
+      como_posso_ajudar: "Identidade Visual, Design Editorial",
     });
     expect(JSON.parse(JSON.stringify(payload))).toEqual(payload);
   });

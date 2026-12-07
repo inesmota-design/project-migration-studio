@@ -51,7 +51,7 @@ export const Route = createFileRoute("/")({
           jobTitle: "Designer Gráfica & Social Media Manager",
           address: { "@type": "PostalAddress", addressLocality: "Porto", addressCountry: "PT" },
           email: "mailto:inesmota.design@gmail.com",
-          knowsAbout: ["Design Gráfico", "Social Media", "Identidade Visual", "Web Design", ...tools],
+          knowsAbout: ["Design Gráfico", "Social Media", "Identidade Visual", ...tools],
           sameAs: [
             "https://www.linkedin.com/in/in%C3%AAsmotadesign",
             "https://www.instagram.com/inesmota.art",

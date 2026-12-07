@@ -88,6 +88,9 @@
   --surface: oklch(0.214 0.002 67.7);
   --line: oklch(0.282 0.002 67.7);
   --cream: oklch(0.957 0.019 96.9);
+  --paper: oklch(0.995 0.003 96.9);
+  --paper-line: oklch(0.82 0.015 96.9);
+  --paper-muted: oklch(0.42 0.015 96.9);
   --stone: oklch(0.689 0.016 94.3);
   --blue: oklch(0.455 0.231 267.7);
   --blue-bright: oklch(0.501 0.231 274.5);
@@ -2779,5 +2782,212 @@ footer.quote-footer p:last-child {
     opacity: 1;
     transform: none;
     clip-path: none;
+  }
+}
+
+/* Services on white */
+.services {
+  border-color: var(--paper-line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.services .title-row h2 {
+  color: var(--ink);
+}
+.services .service-card {
+  border-color: var(--paper-line);
+  background: var(--cream);
+  color: var(--ink);
+}
+.services .service-card ul,
+.services .service-card li {
+  border-color: var(--paper-line);
+}
+.services .service-card li {
+  color: var(--paper-muted);
+}
+.services .service-card li span {
+  color: var(--blue);
+}
+.services .service-card li:hover {
+  background: var(--blue);
+  color: var(--accent-foreground);
+}
+.services .service-card li:hover span {
+  color: var(--accent-foreground);
+}
+.services .primary-button {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--accent-foreground);
+}
+.services .primary-button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* Scrollable Social Media PDF with native link annotations */
+.portfolio-pdf-dialog {
+  width: min(96vw, 1100px);
+  height: min(94svh, 1000px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--cream);
+}
+.portfolio-pdf-dialog::backdrop {
+  background: rgb(0 0 0 / 0.82);
+}
+.portfolio-pdf-dialog:fullscreen,
+.portfolio-pdf-dialog.is-expanded {
+  width: 100vw;
+  height: 100svh;
+  border: 0;
+}
+.portfolio-pdf-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.portfolio-pdf-toolbar {
+  flex: none;
+  min-height: 82px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+}
+.portfolio-pdf-toolbar p {
+  color: var(--stone);
+  font: 400 10px/16px "Archivo";
+  text-transform: uppercase;
+}
+.portfolio-pdf-toolbar h2 {
+  margin-top: 2px;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+}
+.portfolio-pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portfolio-pdf-control,
+.portfolio-pdf-close {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font: 400 10px/16px "Archivo";
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.portfolio-pdf-control:hover,
+.portfolio-pdf-close:hover {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--accent-foreground);
+}
+.portfolio-pdf-close {
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 25px;
+}
+.portfolio-pdf-viewer {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue) var(--line);
+}
+.portfolio-pdf-document {
+  display: grid;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px;
+}
+.portfolio-pdf-page {
+  scroll-margin-top: 16px;
+  line-height: 0;
+}
+.portfolio-pdf-page .react-pdf__Page {
+  max-width: 100%;
+  background: var(--paper);
+}
+.portfolio-pdf-page canvas {
+  display: block;
+  max-width: 100%;
+}
+.portfolio-pdf-page .react-pdf__Page__annotations {
+  z-index: 2;
+}
+.portfolio-pdf-status {
+  padding: 48px 24px;
+  color: var(--stone);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+}
+.portfolio-pdf-status a {
+  min-height: 44px;
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.portfolio-pdf-page-loading {
+  display: block;
+  min-height: 320px;
+  background: var(--line);
+}
+
+@media (max-width: 760px) {
+  .portfolio-pdf-dialog {
+    width: 100vw;
+    height: 100svh;
+    border: 0;
+  }
+  .portfolio-pdf-toolbar {
+    padding: 10px 12px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .portfolio-pdf-toolbar > div:first-child {
+    display: none;
+  }
+  .portfolio-pdf-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .portfolio-pdf-control {
+    padding: 0 11px;
+    font-size: 9px;
+  }
+  .portfolio-pdf-document {
+    gap: 12px;
+    padding: 12px 16px 24px;
   }
 }
