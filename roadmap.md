@@ -17,3 +17,4 @@
 - [x] Replace Netlify Forms with Web3Forms JSON delivery and replace art attachments with an optional reference link
 - [x] Verify service links, form validation/submission states, mobile/desktop layouts and metadata
 - [ ] Confirm a real Web3Forms delivery in the published site and its arrival in the owner's email
+- [x] Add Rita Coimbra's bilingual recommendation and letters, extend Fábio's quote, and add first-paragraph expansion to testimonial cards

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { useSiteLanguage } from "@/lib/site-language";
 import { quoteServiceForGroup } from "@/lib/quote-form";
+import { splitTestimonialQuote, testimonials } from "@/lib/testimonials";
 import { serviceDetails } from "./service-details";
 import { CountUp, ScrollRevealText } from "./AboutAnimations";
 
@@ -383,12 +384,8 @@ export function PortfolioPage() {
         moreWork: "See more work",
         testimonialLead: "What they say about",
         testimonialEnd: "my work.",
-        fabioQuote:
-          "Inês stands out for her creativity, versatility and ability to transform ideas into high-quality visual solutions. She is a responsible professional, attentive to detail and highly motivated to keep evolving.",
-        inesQuote:
-          "It has been a privilege to work with Inês over the last 9 months. Her passion for design is evident in every project she takes on. Beyond her talent, her contagious energy is a real boost for any team she collaborates with.\n\nI highlight her dedication, creativity and ability to turn every challenge into an opportunity 👏🏻",
-        sergioQuote:
-          "Working with Inês on several projects has been a real privilege. She has enormous creativity and a rare ability to turn complex ideas into clear, appealing visual pieces that match each project's goals.\n\nBeyond the technical quality, she stands out for the way she shows up day to day: extremely dynamic, always willing to help, and able to solve any unexpected problem with contagious positive energy.\n\nShe is a first-class professional and makes all the difference in any team.",
+        readMore: "read more...",
+        readLess: "show less",
         download: "Download letter",
         linkedin: "Read on LinkedIn",
         contactTitle: "Shall we work together?",
@@ -427,12 +424,8 @@ export function PortfolioPage() {
         moreWork: "Ver mais trabalhos",
         testimonialLead: "O que dizem sobre",
         testimonialEnd: "o meu trabalho.",
-        fabioQuote:
-          "A Inês distingue-se pela sua criatividade, versatilidade e capacidade de transformar ideias em soluções visuais de elevada qualidade. É uma profissional responsável, atenta ao detalhe e com uma enorme vontade de evoluir.",
-        inesQuote:
-          "Foi um privilégio trabalhar com a Inês durante os últimos 9 meses. A sua paixão pelo design é evidente em cada projeto que abraça. Além do talento, a sua energia contagiante é um verdadeiro impulso para qualquer equipa com quem colabore.\n\nDestaco a sua dedicação, criatividade e capacidade de tornar cada desafio numa oportunidade 👏🏻",
-        sergioQuote:
-          "Trabalhar com a Inês em vários projetos tem sido um verdadeiro privilégio. Tem uma criatividade enorme e uma capacidade rara de transformar ideias complexas em peças visuais claras, apelativas e alinhadas com os objetivos de cada projeto.\n\nAlém da qualidade técnica, destaca-se pela postura no dia a dia, sendo extremamente dinâmica, prestável e capaz de resolver qualquer imprevisto com uma energia positiva contagiante.\n\nÉ uma profissional de mão-cheia e faz toda a diferença em qualquer equipa.",
+        readMore: "ver mais...",
+        readLess: "ver menos",
         download: "Descarregar carta",
         linkedin: "Ler no LinkedIn",
         contactTitle: "Vamos trabalhar juntos?",
@@ -893,103 +886,95 @@ export function PortfolioPage() {
           </h2>
         </div>
         <div className="quote-grid">
-          <article className={`quote-card${openQuote === "Fábio Gomes" ? " is-open" : ""}`}>
-            <button
-              type="button"
-              className="quote-toggle"
-              aria-expanded={openQuote === "Fábio Gomes"}
-              onClick={() => setOpenQuote(openQuote === "Fábio Gomes" ? null : "Fábio Gomes")}
-            >
-              <span>Fábio Gomes</span>
-              <span className="quote-toggle-icon" aria-hidden="true">{isEnglish ? "View" : "Ver"}</span>
-            </button>
-            <span className="quote-mark">“</span>
-            <blockquote>{copy.fabioQuote}</blockquote>
-            <div className="quote-footer">
-              <div className="author">
-                <span>FG</span>
-                <div>
-                  <strong>Fábio Gomes</strong>
-                  <small>Head of Marketing · FI Group Portugal</small>
+          {testimonials.map((testimonial) => {
+            const isOpen = openQuote === testimonial.id;
+            const { excerpt, remainder } = splitTestimonialQuote(
+              isEnglish ? testimonial.quote.en : testimonial.quote.pt,
+            );
+            const quoteId = `testimonial-${testimonial.id}`;
+            const letter = testimonial.letter
+              ? isEnglish
+                ? testimonial.letter.en
+                : testimonial.letter.pt
+              : undefined;
+
+            return (
+              <article className={`quote-card${isOpen ? " is-open" : ""}`} key={testimonial.id}>
+                <button
+                  type="button"
+                  className="quote-toggle"
+                  aria-expanded={isOpen}
+                  aria-controls={quoteId}
+                  onClick={() => setOpenQuote(isOpen ? null : testimonial.id)}
+                >
+                  <span>{testimonial.name}</span>
+                  <span className="quote-toggle-icon" aria-hidden="true">
+                    {isOpen
+                      ? isEnglish
+                        ? "Close"
+                        : "Fechar"
+                      : isEnglish
+                        ? "View"
+                        : "Ver"}
+                  </span>
+                </button>
+                <span className="quote-mark">“</span>
+                <blockquote id={quoteId}>
+                  {excerpt}
+                  {remainder ? (
+                    <>
+                      <span className="quote-full-text" hidden={!isOpen}>
+                        {`\n\n${remainder}`}
+                      </span>{" "}
+                      <button
+                        type="button"
+                        className="quote-read-more"
+                        aria-expanded={isOpen}
+                        aria-controls={quoteId}
+                        onClick={() => setOpenQuote(isOpen ? null : testimonial.id)}
+                      >
+                        {isOpen ? copy.readLess : copy.readMore}
+                      </button>
+                    </>
+                  ) : null}
+                </blockquote>
+                <div className="quote-footer">
+                  <div className="author">
+                    <span>{testimonial.initials}</span>
+                    <div>
+                      <strong>
+                        {testimonial.profile ? (
+                          <a href={testimonial.profile} target="_blank" rel="noreferrer">
+                            {testimonial.name}
+                          </a>
+                        ) : (
+                          testimonial.name
+                        )}
+                      </strong>
+                      <small>{isEnglish ? testimonial.role.en : testimonial.role.pt}</small>
+                    </div>
+                  </div>
+                  <div className="testimonial-actions">
+                    {testimonial.linkedin ? (
+                      <a
+                        className="testimonial-action"
+                        href={testimonial.linkedin}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {copy.linkedin} <Arrow />
+                      </a>
+                    ) : null}
+                    {letter ? (
+                      <a className="testimonial-action" href={letter} download={letter.split("/").pop()}>
+                        {copy.download} <Arrow direction="down" />
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-              <a
-                className="testimonial-action"
-                href="/assets/carta-recomendacao-fabio-gomes.pdf"
-                download="Carta-de-Recomendacao-Fabio-Gomes.pdf"
-              >
-                {copy.download} <Arrow direction="down" />
-              </a>
-            </div>
-          </article>
-          <article className={`quote-card${openQuote === "Inês Cristina Silva" ? " is-open" : ""}`}>
-            <button
-              type="button"
-              className="quote-toggle"
-              aria-expanded={openQuote === "Inês Cristina Silva"}
-              onClick={() => setOpenQuote(openQuote === "Inês Cristina Silva" ? null : "Inês Cristina Silva")}
-            >
-              <span>Inês Cristina Silva</span>
-              <span className="quote-toggle-icon" aria-hidden="true">{isEnglish ? "View" : "Ver"}</span>
-            </button>
-            <span className="quote-mark">“</span>
-            <blockquote>{copy.inesQuote}</blockquote>
-            <div className="quote-footer">
-              <div className="author">
-                <span>IS</span>
-                <div>
-                  <strong>Inês Cristina Silva</strong>
-                  <small>
-                    Marketing Consultant
-                    <br />
-                    LinkedIn Recommendation
-                  </small>
-                </div>
-              </div>
-              <a
-                className="testimonial-action"
-                href="https://www.linkedin.com/in/inêsmotadesign/details/recommendations/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {copy.linkedin} <Arrow />
-              </a>
-            </div>
-          </article>
-          <article className={`quote-card${openQuote === "Sérgio Ferreira" ? " is-open" : ""}`}>
-            <button
-              type="button"
-              className="quote-toggle"
-              aria-expanded={openQuote === "Sérgio Ferreira"}
-              onClick={() => setOpenQuote(openQuote === "Sérgio Ferreira" ? null : "Sérgio Ferreira")}
-            >
-              <span>Sérgio Ferreira</span>
-              <span className="quote-toggle-icon" aria-hidden="true">{isEnglish ? "View" : "Ver"}</span>
-            </button>
-            <span className="quote-mark">“</span>
-            <blockquote>{copy.sergioQuote}</blockquote>
-            <div className="quote-footer">
-              <div className="author">
-                <span>SF</span>
-                <div>
-                  <strong>Sérgio Ferreira</strong>
-                  <small>
-                    SEO Specialist · iGaming · Growth Marketing
-                    <br />
-                    LinkedIn Recommendation
-                  </small>
-                </div>
-              </div>
-              <a
-                className="testimonial-action"
-                href="https://www.linkedin.com/in/in%C3%AAsmotadesign/details/recommendations/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {copy.linkedin} <Arrow />
-              </a>
-            </div>
-          </article>
+              </article>
+            );
+          })}
         </div>
       </section>
 

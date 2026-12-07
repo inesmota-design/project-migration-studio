@@ -1217,6 +1217,7 @@ h2 em,
 }
 .author > span {
   display: grid;
+  flex: 0 0 42px;
   place-items: center;
   width: 42px;
   height: 42px;
@@ -1237,6 +1238,38 @@ h2 em,
   color: var(--stone);
   font: 400 12px/1.25 "Archivo";
   text-transform: uppercase;
+  white-space: pre-line;
+}
+.author strong a {
+  color: inherit;
+}
+.quote-read-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.quote-read-more:hover {
+  color: var(--stone);
+}
+.quote-full-text[hidden] {
+  display: none;
+}
+.testimonial-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.testimonial-actions .testimonial-action {
+  margin-top: 0;
 }
 .testimonial-action {
   display: flex;
@@ -1786,6 +1819,9 @@ footer > a:last-child {
   }
   .quote-card.is-open > .quote-footer {
     padding-bottom: 26px;
+  }
+  .quote-read-more {
+    display: none;
   }
 }
 
