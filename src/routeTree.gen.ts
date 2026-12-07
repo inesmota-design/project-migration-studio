@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OrcamentoRouteImport } from './routes/orcamento'
+import { Route as RgpdRouteImport } from './routes/rgpd'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const OrcamentoRoute = OrcamentoRouteImport.update({
   path: '/orcamento',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RgpdRoute = RgpdRouteImport.update({
+  id: '/rgpd',
+  path: '/rgpd',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/orcamento': typeof OrcamentoRoute
+  '/rgpd': typeof RgpdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/orcamento': typeof OrcamentoRoute
+  '/rgpd': typeof RgpdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/orcamento': typeof OrcamentoRoute
+  '/rgpd': typeof RgpdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/orcamento'
+  fullPaths: '/' | '/orcamento' | '/rgpd'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/orcamento'
-  id: '__root__' | '/' | '/orcamento'
+  to: '/' | '/orcamento' | '/rgpd'
+  id: '__root__' | '/' | '/orcamento' | '/rgpd'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   OrcamentoRoute: typeof OrcamentoRoute
+  RgpdRoute: typeof RgpdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrcamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rgpd': {
+      id: '/rgpd'
+      path: '/rgpd'
+      fullPath: '/rgpd'
+      preLoaderRoute: typeof RgpdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   OrcamentoRoute: OrcamentoRoute,
+  RgpdRoute: RgpdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

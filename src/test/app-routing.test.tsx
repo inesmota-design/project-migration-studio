@@ -22,4 +22,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/orcamento");
   });
+
+  it("matches the RGPD privacy page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/rgpd");
+
+    expect(matches.at(-1)?.routeId).toBe("/rgpd");
+  });
 });

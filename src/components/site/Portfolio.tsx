@@ -345,6 +345,39 @@ export function PortfolioPage() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>('main#top > section:not(.hero)'),
+    );
+    if (!("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.06, rootMargin: "0px 0px -6% 0px" },
+    );
+
+    sections.forEach((section) => {
+      section.classList.add("section-transition");
+      if (section.getBoundingClientRect().top < window.innerHeight * 0.94) {
+        section.classList.add("is-visible");
+      } else {
+        observer.observe(section);
+      }
+    });
+
+    return () => {
+      observer.disconnect();
+      sections.forEach((section) => section.classList.remove("section-transition", "is-visible"));
+    };
+  }, []);
+
+  useEffect(() => {
     const dialog = serviceDialogRef.current;
     if (!dialog) return;
     if (openService && !dialog.open) dialog.showModal();
@@ -355,7 +388,7 @@ export function PortfolioPage() {
 
   const copy = isEnglish
     ? {
-        nav: ["About", "Services", "Work", "Testimonials", "Contact"],
+        nav: ["About", "Work", "Journey", "Exhibitions", "Testimonials", "Services", "Contact"],
         menu: "Open menu",
         heroGreeting: "Hi! I'm Inês Mota",
         heroPrefix: "I am",
@@ -367,14 +400,14 @@ export function PortfolioPage() {
         aboutEnd: " and focus on results.",
         bio: "I am a graphic designer and social media manager with experience in visual identities, digital content and communication strategies. By combining creativity with strategic thinking, I develop consistent, relevant solutions focused on each brand's goals.",
         stats: [
-          { label: "Years of Experience", value: "4+" },
+          { label: "Years of Experience", value: "+4" },
           { label: "Brands", value: "+32" },
           { label: "Social Content", value: "+3,000" },
         ],
         journey: "My journey",
         exhibitions: "Exhibitions",
         selectedBrands: "Selected brands",
-        downloadCv: "CV",
+        downloadCv: "Download CV",
         services: "My services",
         selectedLead: "Selected",
         selectedEnd: "work",
@@ -395,7 +428,7 @@ export function PortfolioPage() {
         top: "Back to top",
       }
     : {
-        nav: ["Sobre mim", "Serviços", "Trabalhos", "Testemunhos", "Contactos"],
+        nav: ["Sobre mim", "Trabalhos", "Percurso", "Exposições", "Testemunhos", "Serviços", "Contactos"],
         menu: "Abrir menu",
         heroGreeting: "Olá! Eu sou a Inês Mota",
         heroPrefix: "sou",
@@ -407,14 +440,14 @@ export function PortfolioPage() {
         aboutEnd: " e foco em resultados.",
         bio: "Sou designer gráfica e social media manager, com experiência na criação de identidades visuais, conteúdos digitais e estratégias de comunicação. Aliando criatividade e pensamento estratégico, desenvolvo soluções consistentes, relevantes e orientadas para os objetivos de cada marca.",
         stats: [
-          { label: "Anos de Experiência", value: "4+ " },
+          { label: "Anos de Experiência", value: "+4" },
           { label: "Marcas", value: "+32" },
           { label: "Conteúdos Redes", value: "+3.000" },
         ],
         journey: "O meu percurso",
         exhibitions: "Exposições",
         selectedBrands: "Marcas selecionadas",
-        downloadCv: "Currículo",
+        downloadCv: "Descarregar CV",
         services: "Os meus serviços",
         selectedLead: "Trabalho",
         selectedEnd: "selecionado",
@@ -538,7 +571,7 @@ export function PortfolioPage() {
           className={menuOpen ? "nav open" : "nav"}
           aria-label={isEnglish ? "Main navigation" : "Navegação principal"}
         >
-          {["#sobre", "#servicos", "#trabalhos", "#testemunhos", "#contactos"].map((href, index) => (
+          {["#sobre", "#trabalhos", "#percurso", "#exposicoes", "#testemunhos", "#servicos", "#contactos"].map((href, index) => (
             <a
               key={href}
               href={href}
@@ -554,6 +587,23 @@ export function PortfolioPage() {
           <Link to="/orcamento" search={{ servico: "design" }} onClick={() => setMenuOpen(false)}>
             {isEnglish ? "Request a quote" : "Pedir orçamento"}
           </Link>
+          <a
+            className="nav-cv"
+            href={isEnglish ? "/assets/cv-inesmota-2026-en.pdf" : "/assets/cv-inesmota-2026-pt.pdf"}
+            download={isEnglish ? "cv-inesmota-2026-en.pdf" : "cv-inesmota-2026-pt.pdf"}
+            onClick={() => setMenuOpen(false)}
+          >
+            {copy.downloadCv} <Arrow direction="down" />
+          </a>
+          <div className="nav-contact">
+            <small>{isEnglish ? "Contact" : "Contactos"}</small>
+            <div>
+              <a href="mailto:inesmota.design@gmail.com">inesmota.design@gmail.com</a>
+              <a href="tel:+351914218101">+351 914 218 101</a>
+              <a href="https://www.linkedin.com/in/in%C3%AAsmotadesign" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+              <a href="https://www.instagram.com/inesmota.design" target="_blank" rel="noreferrer">Instagram ↗</a>
+            </div>
+          </div>
         </nav>
         <div className="header-actions">
           <div className="language-switch" aria-label={isEnglish ? "Select language" : "Selecionar idioma"}>
@@ -646,88 +696,6 @@ export function PortfolioPage() {
           </div>
         </div>
       </section>
-
-      <section className="section services" id="servicos">
-        <div className="title-row">
-          <h2>
-            {isEnglish ? "My services" : "Os meus serviços"}
-            <span className="fg-inline-italic" />
-          </h2>
-        </div>
-        <div className="service-grid">
-          {(isEnglish ? englishServiceGroups : serviceGroups).map((service, groupIndex) => (
-            <article className="service-card" key={service.title}>
-              <h3>{service.title}</h3>
-              <ul>
-                {service.items.map((item, itemIndex) => (
-                  <li key={item}>
-                    <button
-                      type="button"
-                      className="service-item"
-                      aria-haspopup="dialog"
-                      onClick={() => setOpenService(serviceGroups[groupIndex]?.items[itemIndex] ?? null)}
-                    >
-                      <span>↳</span>
-                      {item}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <div className="services-quote-link">
-          <Link className="primary-button" to="/orcamento" search={{ servico: "design" }}>
-            {isEnglish ? "Request a quote" : "Pedir orçamento"} <Arrow />
-          </Link>
-        </div>
-      </section>
-
-      <dialog
-        ref={serviceDialogRef}
-        className="service-dialog"
-        onClose={() => setOpenService(null)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setOpenService(null);
-        }}
-        aria-labelledby={(() => {
-          const g = serviceGroups.findIndex((x) => x.items.includes(openService ?? ""));
-          return g < 0 ? undefined : `service-${g}-${serviceGroups[g]!.items.indexOf(openService!)}-title`;
-        })()}
-      >
-        {serviceGroups.flatMap((group, groupIndex) =>
-          group.items.map((serviceName, itemIndex) => {
-            const detail = serviceDetails[serviceName];
-            if (!detail) return null;
-            const lang = isEnglish ? "en" : "pt";
-            const name = isEnglish ? englishServiceGroups[groupIndex]?.items[itemIndex] ?? serviceName : serviceName;
-            const id = `service-${groupIndex}-${itemIndex}`;
-            return (
-              <div className="service-dialog-inner" key={id} id={id} hidden={openService !== serviceName}>
-                <button type="button" className="service-dialog-close" onClick={() => setOpenService(null)} aria-label={isEnglish ? "Close" : "Fechar"}>
-                  ×
-                </button>
-                <p className="service-dialog-kicker">{isEnglish ? "Service" : "Serviço"}</p>
-                <h3 id={`${id}-title`}>{name}</h3>
-                <p className="service-dialog-text">{detail.description[lang]}</p>
-                <p className="service-dialog-label">{isEnglish ? "What I deliver" : "O que entrego"}</p>
-                <ol className="service-dialog-process">
-                  {detail.deliverables[lang].map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <Link
-                  className="primary-button service-dialog-cta"
-                  to="/orcamento"
-                  search={{ servico: quoteServiceForGroup(groupIndex) }}
-                >
-                  {isEnglish ? "Request a quote" : "Pedir orçamento"} <Arrow />
-                </Link>
-              </div>
-            );
-          }),
-        )}
-      </dialog>
 
       <section className="section work" id="trabalhos">
         <div className="work-heading">
@@ -940,7 +908,19 @@ export function PortfolioPage() {
                 </blockquote>
                 <div className="quote-footer">
                   <div className="author">
-                    <span>{testimonial.initials}</span>
+                    {testimonial.photo ? (
+                      <img
+                        className="author-photo"
+                        src={testimonial.photo}
+                        width={100}
+                        height={100}
+                        loading="lazy"
+                        decoding="async"
+                        alt={isEnglish ? `Photo of ${testimonial.name}` : `Fotografia de ${testimonial.name}`}
+                      />
+                    ) : (
+                      <span>{testimonial.initials}</span>
+                    )}
                     <div>
                       <strong>
                         {testimonial.profile ? (
@@ -977,6 +957,89 @@ export function PortfolioPage() {
           })}
         </div>
       </section>
+
+      <section className="section services" id="servicos">
+        <div className="title-row">
+          <h2>
+            {isEnglish ? "My services" : "Os meus serviços"}
+            <span className="fg-inline-italic" />
+          </h2>
+        </div>
+        <div className="service-grid">
+          {(isEnglish ? englishServiceGroups : serviceGroups).map((service, groupIndex) => (
+            <article className="service-card" key={service.title}>
+              <h3>{service.title}</h3>
+              <ul>
+                {service.items.map((item, itemIndex) => (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      className="service-item"
+                      aria-haspopup="dialog"
+                      onClick={() => setOpenService(serviceGroups[groupIndex]?.items[itemIndex] ?? null)}
+                    >
+                      <span>↳</span>
+                      {item}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div className="services-quote-link">
+          <Link className="primary-button" to="/orcamento" search={{ servico: "design" }}>
+            {isEnglish ? "Request a quote" : "Pedir orçamento"} <Arrow />
+          </Link>
+        </div>
+      </section>
+
+      <dialog
+        ref={serviceDialogRef}
+        className="service-dialog"
+        onClose={() => setOpenService(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setOpenService(null);
+        }}
+        aria-labelledby={(() => {
+          const g = serviceGroups.findIndex((x) => x.items.includes(openService ?? ""));
+          return g < 0 ? undefined : `service-${g}-${serviceGroups[g]!.items.indexOf(openService!)}-title`;
+        })()}
+      >
+        {serviceGroups.flatMap((group, groupIndex) =>
+          group.items.map((serviceName, itemIndex) => {
+            const detail = serviceDetails[serviceName];
+            if (!detail) return null;
+            const lang = isEnglish ? "en" : "pt";
+            const name = isEnglish ? englishServiceGroups[groupIndex]?.items[itemIndex] ?? serviceName : serviceName;
+            const id = `service-${groupIndex}-${itemIndex}`;
+            return (
+              <div className="service-dialog-inner" key={id} id={id} hidden={openService !== serviceName}>
+                <button type="button" className="service-dialog-close" onClick={() => setOpenService(null)} aria-label={isEnglish ? "Close" : "Fechar"}>
+                  ×
+                </button>
+                <p className="service-dialog-kicker">{isEnglish ? "Service" : "Serviço"}</p>
+                <h3 id={`${id}-title`}>{name}</h3>
+                <p className="service-dialog-text">{detail.description[lang]}</p>
+                <p className="service-dialog-label">{isEnglish ? "What I deliver" : "O que entrego"}</p>
+                <ol className="service-dialog-process">
+                  {detail.deliverables[lang].map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                <Link
+                  className="primary-button service-dialog-cta"
+                  to="/orcamento"
+                  search={{ servico: quoteServiceForGroup(groupIndex) }}
+                  onClick={() => setOpenService(null)}
+                >
+                  {isEnglish ? "Request a quote" : "Pedir orçamento"} <Arrow />
+                </Link>
+              </div>
+            );
+          }),
+        )}
+      </dialog>
 
       <section className="section contact" id="contactos">
         <div className="contact-intro">
@@ -1028,16 +1091,19 @@ export function PortfolioPage() {
 
       <footer>
         <p>© 2026 Inês Mota. {copy.rights}</p>
-        <a
-          href="#top"
-          onClick={(event) => {
-            event.preventDefault();
-            clearSectionHash();
-            window.scrollTo(0, 0);
-          }}
-        >
-          {copy.top} <Arrow direction="up" />
-        </a>
+        <div className="footer-links">
+          <Link to="/rgpd">RGPD</Link>
+          <a
+            href="#top"
+            onClick={(event) => {
+              event.preventDefault();
+              clearSectionHash();
+              window.scrollTo(0, 0);
+            }}
+          >
+            {copy.top} <Arrow direction="up" />
+          </a>
+        </div>
       </footer>
     </main>
   );

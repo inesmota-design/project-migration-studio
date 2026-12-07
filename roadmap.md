@@ -18,3 +18,10 @@
 - [x] Verify service links, form validation/submission states, mobile/desktop layouts and metadata
 - [ ] Confirm a real Web3Forms delivery in the published site and its arrival in the owner's email
 - [x] Add Rita Coimbra's bilingual recommendation and letters, extend Fábio's quote, and add first-paragraph expansion to testimonial cards
+- [x] Add all four recommender photos; show mobile role/company in project-description styling
+- [x] Extend menus with Journey, Exhibitions, CV download and discreet contact details
+- [x] Move Services immediately before Contact; add fluid section reveals and change experience stat to +4
+- [x] Add bilingual RGPD/privacy page (12-month unsuccessful-quote retention), linked from site and quote page
+- [x] Match quote title to About typography; correct quote footer rights and replace tagline with home link
+- [x] Remove white career-card outlines and fix the Clever card's clipped upper-left corner
+- [x] Verify desktop/mobile layouts, navigation, downloads, privacy content and run tests

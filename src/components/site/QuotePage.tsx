@@ -81,7 +81,9 @@ const quoteCopy = {
     emailError: "Indica um email válido.",
     phoneError: "Usa apenas números, espaços e os símbolos habituais de telefone.",
     genericError: "Revê este campo antes de enviar.",
-    footer: "Design gráfico & Social Media — Porto, Portugal",
+    home: "Voltar à página inicial",
+    rights: "Todos os direitos reservados.",
+    privacyNote: "Os teus dados serão usados apenas para responder ao pedido e gerir uma eventual proposta. Consulta como são tratados na página",
   },
   en: {
     back: "Back to the site",
@@ -141,7 +143,9 @@ const quoteCopy = {
     emailError: "Please enter a valid email address.",
     phoneError: "Use only numbers, spaces and standard phone symbols.",
     genericError: "Check this field before submitting.",
-    footer: "Graphic design & Social Media — Porto, Portugal",
+    home: "Back to the home page",
+    rights: "All rights reserved.",
+    privacyNote: "Your data will only be used to answer your request and manage a possible proposal. Read how it is handled on the",
   },
 };
 
@@ -531,14 +535,20 @@ export function QuotePage() {
                 {status === "submitting" ? copy.submitting : copy.submit}
                 <span aria-hidden="true">↗</span>
               </Button>
+              <p className="quote-privacy-note">
+                {copy.privacyNote} <Link to="/rgpd">RGPD</Link>.
+              </p>
             </form>
           )}
         </div>
       </div>
 
       <footer className="quote-footer">
-        <p>© 2026 Inês Mota</p>
-        <p>{copy.footer}</p>
+        <p>© 2026 Inês Mota. {copy.rights}</p>
+        <div className="quote-footer-links">
+          <Link to="/rgpd">RGPD</Link>
+          <Link to="/">{copy.home} ↗</Link>
+        </div>
       </footer>
     </main>
   );

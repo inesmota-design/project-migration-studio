@@ -17,6 +17,13 @@ describe("testimonials", () => {
     expect(remainder).toContain("plano estratégico para o nosso Instagram");
   });
 
+  it("uses a local photograph for every recommendation", () => {
+    expect(testimonials).toHaveLength(4);
+    testimonials.forEach((testimonial) => {
+      expect(testimonial.photo).toBe(`/assets/testimonials/${testimonial.id}.webp`);
+    });
+  });
+
   it("includes Rita's recommendation with separate Portuguese and English letters", () => {
     expect(rita?.name).toBe("Rita Coimbra");
     expect(rita?.profile).toBe("https://www.linkedin.com/in/ritamcoimbra/");
